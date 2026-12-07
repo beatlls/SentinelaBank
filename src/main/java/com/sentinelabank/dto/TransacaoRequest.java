@@ -1,7 +1,10 @@
 package com.sentinelabank.dto;
 
 import com.sentinelabank.enums.FormaPagamento;
-import jakarta.validation.constraints.*;
+import com.sentinelabank.enums.TipoMovimentacao;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -18,9 +21,20 @@ public record TransacaoRequest(
         LocalDateTime dataHora,
 
         @NotNull
-        FormaPagamento formaPagamento, String identificadorCartao,
+        FormaPagamento formaPagamento,
+
+        String identificadorCartao,
 
         @NotNull
         @Positive
-        Long contaId) {
+        Long contaId,
+
+        @NotNull
+        TipoMovimentacao tipoMovimentacao,
+
+        @NotBlank
+        String remetente,
+
+        @NotBlank
+        String destinatario) {
 }

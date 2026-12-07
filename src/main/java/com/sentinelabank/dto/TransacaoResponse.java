@@ -3,6 +3,7 @@ package com.sentinelabank.dto;
 import com.sentinelabank.enums.ClassificacaoFraude;
 import com.sentinelabank.enums.FormaPagamento;
 import com.sentinelabank.enums.StatusTransacao;
+import com.sentinelabank.enums.TipoMovimentacao;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -17,5 +18,8 @@ public record TransacaoResponse(
         Double scoreFraude,
         StatusTransacao status,
         String identificadorCartao,
-        Long contaId ) {
+        Long contaId,
+        TipoMovimentacao tipoMovimentacao,
+        String remetente,
+        String destinatario) {
 }
