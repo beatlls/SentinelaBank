@@ -8,6 +8,7 @@ import jakarta.persistence.*;
 public class Usuario {
 
     //chave primária
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 

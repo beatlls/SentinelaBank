@@ -8,7 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/logistas")
+@RequestMapping("/lojistas")
 public class LojistaController {
 
     private final LojistaService lojistaService;
