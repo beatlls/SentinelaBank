@@ -7,6 +7,7 @@ import java.util.List;
 
 public interface TransacaoRepository extends JpaRepository<Transacao, Long> {
     boolean existsByIdentificadorExterno(String identificadorExterno);
+    boolean existsByIdAndContaTitularEmail(Long id, String email);
 
     List<Transacao> findByContaId(Long contaId);
     List<Transacao> findByClassificacao(ClassificacaoFraude classificacao);

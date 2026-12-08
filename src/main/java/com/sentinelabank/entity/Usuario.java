@@ -1,100 +1,62 @@
 package com.sentinelabank.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.sentinelabank.enums.PerfilUsuario;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
-@Table(name = "usuario") //nome da tabela ("user" é palavra reservada em algum bancos)
+@Table(name = "usuario")
+@Getter
+@Setter
+@NoArgsConstructor
+@Schema(description = "Usuário lojista ou analista")
 public class Usuario {
 
-    //chave primária
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
+    private Long id;
 
-    @Column(nullable = false, length = 120) //Not null no banco
+    @NotBlank
+    @Size(max = 120)
+    @Column(nullable = false, length = 120)
     private String nome;
 
+    @NotBlank
+    @Email
+    @Size(max = 150)
     @Column(nullable = false, unique = true, length = 150)
     private String email;
 
-    //nunca guardamos a senha pura, só o "hash" (a senha embaralhada).
+    @NotBlank
+    @Size(max = 255)
+    @JsonIgnore
+    @Schema(hidden = true)
     @Column(name = "senha_hash", nullable = false)
     private String senhaHash;
 
-    //EnumType.String grava "Lojista" no banco, e não o 0 ou 1.
+    @NotNull
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private PerfilUsuario perfil;
 
+    @NotNull
     @Column(nullable = false)
     private Boolean ativo = true;
 
-    //construtor JPA
-    public Usuario() {
-
-    }
-
-
-    //Construtor para a gente criar usuários no código
     public Usuario(String nome, String email, String senhaHash, PerfilUsuario perfil) {
         this.nome = nome;
         this.email = email;
         this.senhaHash = senhaHash;
         this.perfil = perfil;
-        this.ativo = true;
     }
 
-    //Verificando se o usúario tem aquele perfil
     public boolean possuiPerfil(PerfilUsuario perfil) {
-        return this.perfil == perfil;
-    }
-
-    //Aqui os Getters e Setters
-    public Long getId(){
-        return id;
-    }
-    public void setId(long id) {
-        this.id = id;
-    }
-
-    public String getNome() {
-        return nome;
-    }
-
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getSenhaHash() {
-        return senhaHash;
-    }
-
-    public void setSenhaHash(String senhaHash) {
-        this.senhaHash = senhaHash;
-    }
-
-    public PerfilUsuario getPerfil() {
-        return perfil;
-    }
-
-    public void setPerfil(PerfilUsuario perfil) {
-        this.perfil = perfil;
-    }
-
-    public Boolean getAtivo() {
-        return ativo;
-    }
-
-    public void setAtivo(Boolean ativo) {
-        this.ativo = ativo;
+        return perfil != null && this.perfil == perfil;
     }
 }

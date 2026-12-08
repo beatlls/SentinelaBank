@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class ContaService {
@@ -117,7 +118,8 @@ public class ContaService {
         if (emailLogado == null || emailLogado.isBlank()) {
             throw new AcessoNegadoException("Usuário não autenticado.");
         }
-        return usuarioRepository.findByEmail(emailLogado.toLowerCase())
+        return usuarioRepository.findByEmail(emailLogado.toLowerCase(Locale.ROOT))
+                .filter(usuario -> Boolean.TRUE.equals(usuario.getAtivo()))
                 .orElseThrow(() -> new AcessoNegadoException("Usuário não autenticado."));
     }
 

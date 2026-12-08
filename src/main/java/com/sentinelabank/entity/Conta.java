@@ -1,37 +1,54 @@
 package com.sentinelabank.entity;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "conta")
+@Getter
+@Setter
+@NoArgsConstructor
+@Schema(description = "Conta comercial de um lojista")
 public class Conta {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private Long id;
 
-    //RN02 : não podem existir duas contas com o mesmo número
+    @NotBlank
+    @Size(max = 20)
     @Column(nullable = false, unique = true, length = 20)
+    @Schema(description = "Número único da conta", example = "12345678-9")
     private String numero;
 
+    @NotBlank
+    @Size(max = 150)
     @Column(name = "nome_estabelecimento", nullable = false, length = 150)
     private String nomeEstabelecimento;
 
-    //CPF (11 dígitos) ou CNPJ (14 dígitos), guardado só com números
+    @NotBlank
+    @Pattern(regexp = "(?:[0-9]{11}|[0-9]{14})")
     @Column(nullable = false, length = 14)
+    @Schema(description = "CPF ou CNPJ do estabelecimento, somente dígitos")
     private String documento;
 
+    @NotNull
     @Column(nullable = false)
     private Boolean ativo = true;
 
-    //uptable = false, deppois de criada, a dara nunca muda
+    @NotNull
     @Column(name = "data_criação", nullable = false, updatable = false)
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime dataCriacao;
 
-    //um usuário é títular de no máximo uma conta.
-    //LAZY: só busca o usuário no banco quando alguém solicitar
-    //unique = true no JoinColumn impede duas contas para  o mesmo usuário.
-
+    @NotNull
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "titular_id", nullable = false, unique = true)
     private Usuario titular;
@@ -41,93 +58,29 @@ public class Conta {
         this.nomeEstabelecimento = nomeEstabelecimento;
         this.documento = documento;
         this.titular = titular;
-        this.ativo = true;
     }
-
-    public Conta(){
-
-    }
-
-    //@PrePersist roda sozinho logo antes do INSERT no banco
 
     @PrePersist
-    void prePersist(){
-        if (dataCriacao == null){
+    void prePersist() {
+        if (dataCriacao == null) {
             dataCriacao = LocalDateTime.now();
         }
     }
 
-    //Métods solicitados no diagrama
-
-    public  void ativar(){
+    public void ativar() {
         this.ativo = true;
     }
 
-    public void desativar(){
+    public void desativar() {
         this.ativo = false;
     }
 
-    //métodos de ajuda que vamos usar nas regras
-
-    public boolean isAtiva(){
+    public boolean isAtiva() {
         return Boolean.TRUE.equals(ativo);
     }
 
-    // responde se esta conta é do usuário informado (RN05)
-    public boolean pertenceA(Usuario usuario){
-        return titular != null && usuario != null && titular.getId() != null && titular.getId().equals((usuario.getId()));
-    }
-
-    public Long getId(){
-        return id;
-    }
-    public void setId(Long id){
-        this.id = id;
-    }
-
-    public String getNumero(){
-        return numero;
-    }
-    public void setNumero(String numero){
-        this.numero = numero;
-    }
-
-    public String getNomeEstabelecimento() {
-        return nomeEstabelecimento;
-    }
-    public void setNomeEstabelecimento(String nomeEstabelecimento) {
-        this.nomeEstabelecimento = nomeEstabelecimento;
-    }
-
-    public String getDocumento() {
-        return documento;
-    }
-    public void setDocumento(String documento) {
-        this.documento = documento;
-    }
-
-    public Boolean getAtivo() {
-        return ativo;
-    }
-    public void setAtivo(Boolean ativo) {
-        this.ativo = ativo;
-    }
-
-    public LocalDateTime getDataCriacao() {
-        return dataCriacao;
-    }
-    public void setDataCriacao(LocalDateTime dataCriacao) {
-        this.dataCriacao = dataCriacao;
-    }
-
-    public Usuario getTitular() {
-        return titular;
-    }
-    public void setTitular(Usuario titular) {
-        this.titular = titular;
+    public boolean pertenceA(Usuario usuario) {
+        return titular != null && usuario != null && titular.getId() != null
+                && titular.getId().equals(usuario.getId());
     }
 }
-
-
-
-

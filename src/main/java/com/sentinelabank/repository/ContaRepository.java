@@ -16,6 +16,8 @@ public interface ContaRepository extends JpaRepository<Conta, Long> {
 
     Optional<Conta> findByTitularEmail(String email);
 
+    boolean existsByIdAndTitularEmail(Long id, String email);
+
     //Lista só as contas ativas(true) ou desativadas (false)
     List<Conta> findByAtivo(Boolean ativo);
 

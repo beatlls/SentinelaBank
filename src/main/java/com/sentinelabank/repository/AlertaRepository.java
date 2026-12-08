@@ -10,4 +10,5 @@ public interface AlertaRepository extends JpaRepository<Alerta, Long> {
     List<Alerta> findByTransacaoContaIdAndVisualizadoFalse(Long contaId);
 
     boolean existsByTransacaoId(Long transacaoId);
+    boolean existsByIdAndTransacaoContaTitularEmail(Long id, String email);
 }
