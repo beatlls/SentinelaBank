@@ -6,6 +6,7 @@ import com.sentinelabank.entity.Conta;
 import com.sentinelabank.entity.Usuario;
 import com.sentinelabank.enums.PerfilUsuario;
 import com.sentinelabank.exception.RegraNegocioException;
+import com.sentinelabank.exception.ConflitoException;
 import com.sentinelabank.repository.ContaRepository;
 import com.sentinelabank.repository.UsuarioRepository;
 import org.junit.jupiter.api.DisplayName;
@@ -93,8 +94,8 @@ class LojistaServiceTest {
         when(usuarioRepository.existsByEmail("ana@doceria.com")).thenReturn(true);
 
         assertThatThrownBy(() -> lojistaService.cadastrar(request("ana@doceria.com", "11222333000181")))
-                .isInstanceOf(RegraNegocioException.class)
-                .hasMessageContaining("ana@doceria.com");
+                .isInstanceOf(ConflitoException.class)
+                .hasMessage("Já existe um usuário cadastrado com esse e-mail.");
 
         // never(): garante que NADA foi salvo
         verify(usuarioRepository, never()).save(any());

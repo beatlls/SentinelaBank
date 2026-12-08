@@ -1,13 +1,18 @@
 package com.sentinelabank.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import com.sentinelabank.entity.Conta;
 
 import java.time.LocalDateTime;
 
+@Schema(description = "Dados da conta comercial e de seu titular")
 public record ContaResponse(
         Long id,
+        @Schema(example = "12345678-9")
         String numero,
         String nomeEstabelecimento,
+        @Schema(description = "CPF ou CNPJ armazenado somente com dígitos")
         String documento,
         Boolean ativo,
         LocalDateTime dataCriacao,
