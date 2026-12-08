@@ -17,6 +17,7 @@ public record TransacaoRequest(
 
         @NotNull
         @Positive
+        @Digits(integer = 36, fraction = 2, message = "O valor deve ter até duas casas decimais e 36 dígitos inteiros.")
         @Schema(example = "125.90")
         BigDecimal valor,
 

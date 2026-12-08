@@ -3,6 +3,7 @@ package com.sentinelabank.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import com.sentinelabank.enums.ClassificacaoFraude;
+import com.sentinelabank.entity.Transacao;
 import com.sentinelabank.enums.FormaPagamento;
 import com.sentinelabank.enums.StatusTransacao;
 import java.math.BigDecimal;
@@ -23,4 +24,10 @@ public record TransacaoResponse(
         String identificadorCartao,
         @Schema(description = "ID da conta comercial", example = "1")
         Long contaId ) {
+    public static TransacaoResponse from(Transacao transacao) {
+        return new TransacaoResponse(transacao.getId(), transacao.getIdentificadorExterno(), transacao.getValor(),
+                transacao.getDataHora(), transacao.getFormaPagamento(), transacao.getClassificacao(),
+                transacao.getScoreFraude(), transacao.getStatus(), transacao.getIdentificadorCartao(),
+                transacao.getConta().getId());
+    }
 }

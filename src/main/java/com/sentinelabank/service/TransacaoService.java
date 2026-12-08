@@ -1,6 +1,7 @@
 package com.sentinelabank.service;
 
 import com.sentinelabank.dto.TransacaoRequest;
+import com.sentinelabank.dto.FiltroTransacao;
 import com.sentinelabank.dto.TransacaoResponse;
 import com.sentinelabank.entity.Conta;
 import com.sentinelabank.entity.Transacao;
@@ -13,6 +14,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 import java.util.List;
+import java.util.Collection;
+import java.util.ArrayList;
+import org.springframework.data.domain.Sort;
+import jakarta.persistence.criteria.Predicate;
 
 @Service
 @RequiredArgsConstructor
@@ -40,7 +45,7 @@ public class TransacaoService {
                     "Transação já cadastrada");
         }
         // Buscar a conta
-        Conta conta = contaRepository.findById(request.contaId())
+        Conta conta = contaRepository.findBloqueadaById(request.contaId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Conta não encontrada"));
@@ -74,7 +79,7 @@ public class TransacaoService {
             }
         } catch (RuntimeException e) {
             // Se a análise falhar, permanece pendente
-            return converter(transacao);
+            return TransacaoResponse.from(transacao);
         }
         // Classificar a transacao
         ClassificacaoFraude classificacao;
@@ -89,21 +94,30 @@ public class TransacaoService {
         if (classificacao == ClassificacaoFraude.SUSPEITA) {
             alertaService.gerarAlerta(transacao);
         }
-        return converter(transacao);
+        return TransacaoResponse.from(transacao);
     }
     @Transactional(readOnly = true)
-    public List<TransacaoResponse> listarTodas() {
-        return transacaoRepository.findAll()
-                .stream()
-                .map(this::converter)
-                .toList();
-    }
-    @Transactional(readOnly = true)
-    public List<TransacaoResponse> listarPorConta(Long contaId) {
-        return transacaoRepository.findByContaId(contaId)
-                .stream()
-                .map(this::converter)
-                .toList();
+    public List<TransacaoResponse> listar(Collection<Long> contas, FiltroTransacao filtro) {
+        filtro.validarPeriodo();
+        return transacaoRepository.findAll((transacao, consulta, criterios) -> {
+            List<Predicate> condicoes = new ArrayList<>();
+            if (!contas.isEmpty()) {
+                condicoes.add(transacao.get("conta").get("id").in(contas));
+            }
+            if (filtro.inicio() != null) {
+                condicoes.add(criterios.greaterThanOrEqualTo(transacao.get("dataHora"), filtro.inicio()));
+            }
+            if (filtro.fim() != null) {
+                condicoes.add(criterios.lessThanOrEqualTo(transacao.get("dataHora"), filtro.fim()));
+            }
+            if (filtro.classificacao() != null) {
+                condicoes.add(criterios.equal(transacao.get("classificacao"), filtro.classificacao()));
+            }
+            if (filtro.status() != null) {
+                condicoes.add(criterios.equal(transacao.get("status"), filtro.status()));
+            }
+            return criterios.and(condicoes.toArray(Predicate[]::new));
+        }, Sort.by(Sort.Direction.DESC, "dataHora", "id")).stream().map(TransacaoResponse::from).toList();
     }
     @Transactional(readOnly = true)
     public TransacaoResponse buscarPorId(Long id) {
@@ -112,19 +126,6 @@ public class TransacaoService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Transação não encontrada"));
-        return converter(transacao);
-    }
-    private TransacaoResponse converter(Transacao transacao) {
-        return new TransacaoResponse(
-                transacao.getId(),
-                transacao.getIdentificadorExterno(),
-                transacao.getValor(),
-                transacao.getDataHora(),
-                transacao.getFormaPagamento(),
-                transacao.getClassificacao(),
-                transacao.getScoreFraude(),
-                transacao.getStatus(),
-                transacao.getIdentificadorCartao(),
-                transacao.getConta().getId());
+        return TransacaoResponse.from(transacao);
     }
 }

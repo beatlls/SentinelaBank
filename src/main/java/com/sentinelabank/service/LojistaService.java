@@ -8,6 +8,7 @@ import com.sentinelabank.entity.Usuario;
 import com.sentinelabank.enums.PerfilUsuario;
 import com.sentinelabank.exception.RegraNegocioException;
 import com.sentinelabank.exception.ConflitoException;
+import com.sentinelabank.exception.DocumentoEmUsoException;
 import com.sentinelabank.repository.ContaRepository;
 import com.sentinelabank.repository.UsuarioRepository;
 import jakarta.transaction.Transactional;
@@ -52,6 +53,9 @@ public class LojistaService {
         }
 
         String documento = DocumentoUtil.normalizarEValidar(request.documento());
+        if (contaRepository.existsByDocumento(documento)) {
+            throw new DocumentoEmUsoException();
+        }
 
         Usuario usuario = new Usuario(
                 request.nome().trim(), email, passwordEncoder.encode(request.senha()),

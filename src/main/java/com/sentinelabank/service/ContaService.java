@@ -7,6 +7,7 @@ import com.sentinelabank.entity.Conta;
 import com.sentinelabank.entity.Usuario;
 import com.sentinelabank.enums.PerfilUsuario;
 import com.sentinelabank.exception.AcessoNegadoException;
+import com.sentinelabank.exception.DocumentoEmUsoException;
 import com.sentinelabank.exception.RecursoNaoEncontradoException;
 import com.sentinelabank.exception.RegraNegocioException;
 import com.sentinelabank.repository.ContaRepository;
@@ -38,9 +39,13 @@ public class ContaService {
     @Transactional
     public ContaResponse atualizarMinhaConta(String emailLogado, AtualizarContaRequest request) {
         Conta conta = buscarContaDoLojista(emailLogado);
-        conta.setNomeEstabelecimento(request.nomeEstabelecimento().trim());
+        String documento = DocumentoUtil.normalizarEValidar(request.documento());
+        if (contaRepository.existsByDocumentoAndIdNot(documento, conta.getId())) {
+            throw new DocumentoEmUsoException();
+        }
 
-        conta.setDocumento(DocumentoUtil.normalizarEValidar(request.documento()));
+        conta.setNomeEstabelecimento(request.nomeEstabelecimento().trim());
+        conta.setDocumento(documento);
         return ContaResponse.from(contaRepository.save(conta));
     }
 

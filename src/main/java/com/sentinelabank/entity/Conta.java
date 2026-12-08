@@ -10,12 +10,14 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "conta")
+@Table(name = "conta", uniqueConstraints = @UniqueConstraint(name = Conta.UK_DOCUMENTO, columnNames = "documento"))
 @Getter
 @Setter
 @NoArgsConstructor
 @Schema(description = "Conta comercial de um lojista")
 public class Conta {
+
+    public static final String UK_DOCUMENTO = "uk_conta_documento";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -36,7 +38,7 @@ public class Conta {
     @NotBlank
     @Pattern(regexp = "(?:[0-9]{11}|[0-9]{14})")
     @Column(nullable = false, length = 14)
-    @Schema(description = "CPF ou CNPJ do estabelecimento, somente dígitos")
+    @Schema(description = "CPF ou CNPJ único por conta comercial, armazenado somente com dígitos")
     private String documento;
 
     @NotNull

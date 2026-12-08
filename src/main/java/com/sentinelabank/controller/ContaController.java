@@ -1,12 +1,16 @@
 package com.sentinelabank.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import com.sentinelabank.dto.AtualizarContaRequest;
 import com.sentinelabank.dto.ContaResponse;
 import com.sentinelabank.dto.ResultModel;
+import com.sentinelabank.exception.ErroResposta;
 import com.sentinelabank.service.ContaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -36,6 +40,8 @@ public class ContaController {
 
     @PutMapping("/minha")
     @Operation(summary = "Atualizar a conta do lojista autenticado")
+    @ApiResponse(responseCode = "409", description = "CPF/CNPJ já vinculado a outra conta",
+            content = @Content(schema = @Schema(implementation = ErroResposta.class)))
     public ResponseEntity<ResultModel<ContaResponse>> atualizarMinhaConta(Principal principal,
                                              @Valid @RequestBody AtualizarContaRequest request) {
         return resultSucesso(HttpStatus.OK, contaService.atualizarMinhaConta(email(principal), request));

@@ -11,6 +11,7 @@ import com.sentinelabank.enums.FormaPagamento;
 import com.sentinelabank.enums.PerfilUsuario;
 import com.sentinelabank.enums.StatusInvestigacao;
 import com.sentinelabank.exception.RegraNegocioException;
+import com.sentinelabank.exception.TratadorDeErros;
 import com.sentinelabank.repository.ContaRepository;
 import com.sentinelabank.repository.InvestigacaoRepository;
 import com.sentinelabank.repository.TransacaoRepository;
@@ -22,8 +23,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,7 +40,10 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -84,10 +91,14 @@ class SentinelabankApplicationTests {
 		mvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
 		mvc.perform(get("/v3/api-docs/swagger-config"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.urls.length()").value(6));
+				.andExpect(jsonPath("$.urls.length()").value(8));
 		mvc.perform(get("/v3/api-docs/auth"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.paths['/auth/login'].post").exists());
+		mvc.perform(get("/v3/api-docs/dashboards"))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.paths['/dashboards/conjunto'].get").exists());
+		mvc.perform(get("/v3/api-docs/investigacoes"))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.paths['/investigacoes'].post").exists());
 
 		List<String> grupos = List.of("alertas", "analistas", "contas", "lojistas", "transacoes");
 		for (String grupo : grupos) {
@@ -100,6 +111,135 @@ class SentinelabankApplicationTests {
 				}
 			}
 		}
+	}
+
+	@Test
+	@Transactional
+	void rejeitaDocumentoJaUsadoPorOutraConta() throws Exception {
+		var mvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).addFilters(securityFilter).build();
+		String cadastro = """
+				{"nome":"Outra lojista","email":"documento@teste.com","senha":"senha-de-teste",
+				 "nomeEstabelecimento":"Outro estabelecimento","documento":"%s"}
+				""";
+		String conflito = "Já existe uma conta cadastrada com esse CPF ou CNPJ.";
+		mvc.perform(post("/lojistas").contentType(MediaType.APPLICATION_JSON)
+				.content(cadastro.formatted("11.222.333/0001-81")))
+				.andExpect(status().isConflict()).andExpect(jsonPath("$.message").value(conflito));
+		assertThat(usuarioRepository.existsByEmail("documento@teste.com")).isFalse();
+		mvc.perform(post("/lojistas").contentType(MediaType.APPLICATION_JSON)
+				.content(cadastro.formatted("529.982.247-25"))).andExpect(status().isCreated());
+
+		String token = fazerLogin(mvc, "documento@teste.com", "senha-de-teste");
+		String atualizacao = """
+				{"nomeEstabelecimento":"Outro estabelecimento","documento":"%s"}
+				""";
+		mvc.perform(put("/contas/minha").header(HttpHeaders.AUTHORIZATION, token)
+				.contentType(MediaType.APPLICATION_JSON).content(atualizacao.formatted("52998224725")))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.dados.documento").value("52998224725"));
+		mvc.perform(put("/contas/minha").header(HttpHeaders.AUTHORIZATION, token)
+				.contentType(MediaType.APPLICATION_JSON).content(atualizacao.formatted("11.222.333/0001-81")))
+				.andExpect(status().isConflict()).andExpect(jsonPath("$.message").value(conflito));
+	}
+
+	@Test
+	@Transactional
+	void bancoImpedeDocumentoDuplicadoETraduzParaConflito() {
+		Usuario titular = usuarioRepository.save(
+				new Usuario("Outra lojista", "documento-banco@teste.com", "hash", PerfilUsuario.LOJISTA));
+		var conta = new Conta("doc-duplicado", "Outro estabelecimento", "11222333000181", titular);
+
+		assertThatThrownBy(() -> contaRepository.saveAndFlush(conta))
+				.isInstanceOfSatisfying(DataIntegrityViolationException.class, ex -> {
+					var resposta = new TratadorDeErros().violacaoDeIntegridade(ex);
+					assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+					assertThat(resposta.getBody().message())
+							.isEqualTo("Já existe uma conta cadastrada com esse CPF ou CNPJ.");
+				});
+	}
+
+	@Test
+	@Transactional
+	void analisaContasEConcluiInvestigacaoSemAlterarClassificacao() throws Exception {
+		var mvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).addFilters(securityFilter).build();
+		String analista = fazerLogin(mvc, "analista@teste.com", "senha12345");
+		String lojista = fazerLogin(mvc, "lojista@teste.com", "senha12345");
+		Conta primeira = contaRepository.findByTitularEmail("lojista@teste.com").orElseThrow();
+		Usuario titular = usuarioRepository.save(new Usuario("Outro", "painel@teste.com", "hash", PerfilUsuario.LOJISTA));
+		Conta segunda = contaRepository.save(new Conta("9080", "Loja dois", "52998224725", titular));
+		String selecionadas = primeira.getId() + "," + segunda.getId();
+
+		mvc.perform(multipart("/transacoes/conta/{id}/importar", segunda.getId())
+				.file(csv("imp-1,6000.00,2026-12-07T12:00:00,CREDITO,cartao-teste"))
+				.header(HttpHeaders.AUTHORIZATION, lojista)).andExpect(status().isForbidden());
+		String importadas = mvc.perform(multipart("/transacoes/conta/{id}/importar", segunda.getId())
+				.file(csv("\"imp,1\",6000.00,2026-12-07T12:00:00,CREDITO,cartao-teste"))
+				.header(HttpHeaders.AUTHORIZATION, analista)).andExpect(status().isCreated())
+				.andExpect(jsonPath("$.dados[0].identificadorExterno").value("imp,1"))
+				.andExpect(jsonPath("$.dados[0].classificacao").value("SUSPEITA"))
+				.andReturn().getResponse().getContentAsString();
+		Number transacaoImportada = JsonPath.read(importadas, "$.dados[0].id");
+		mvc.perform(multipart("/transacoes/conta/{id}/importar", primeira.getId())
+				.file(csv("imp-2,7000.00,2026-12-07T14:00:00,CREDITO,cartao-teste",
+						"imp-3,50.00,2026-12-08T14:00:00,PIX,"))
+				.header(HttpHeaders.AUTHORIZATION, lojista)).andExpect(status().isCreated());
+
+		mvc.perform(get("/transacoes").header(HttpHeaders.AUTHORIZATION, analista)
+				.param("contaIds", selecionadas).param("inicio", "2026-12-07T00:00:00")
+				.param("fim", "2026-12-07T23:59:59").param("classificacao", "SUSPEITA").param("status", "EM_ANALISE"))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.dados.length()").value(2));
+		mvc.perform(get("/dashboards/meu").header(HttpHeaders.AUTHORIZATION, lojista))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.dados.consolidado.totalTransacoes").value(2));
+		mvc.perform(get("/dashboards/conjunto").header(HttpHeaders.AUTHORIZATION, lojista)
+				.param("contaIds", selecionadas)).andExpect(status().isForbidden());
+		mvc.perform(get("/dashboards/conjunto").header(HttpHeaders.AUTHORIZATION, analista)
+				.param("contaIds", primeira.getId() + "," + primeira.getId()))
+				.andExpect(status().isUnprocessableContent());
+		mvc.perform(get("/dashboards/conjunto").header(HttpHeaders.AUTHORIZATION, analista)
+				.param("contaIds", selecionadas).param("inicio", "2026-12-07").param("fim", "2026-12-07"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.dados.consolidado.totalTransacoes").value(2))
+				.andExpect(jsonPath("$.dados.consolidado.valorSuspeitas").value(13000))
+				.andExpect(jsonPath("$.dados.evolucaoSuspeitas[0].data").value("2026-12-07"))
+				.andExpect(jsonPath("$.dados.padroes[0].ocorrencias").value(2));
+
+		String criacao = """
+				{"titulo":"Revisão de cartão","descricao":"Verificar operação","transacaoIds":[%d]}
+				""".formatted(transacaoImportada.longValue());
+		String aberta = mvc.perform(post("/investigacoes").header(HttpHeaders.AUTHORIZATION, analista)
+				.contentType(MediaType.APPLICATION_JSON).content(criacao)).andExpect(status().isCreated())
+				.andReturn().getResponse().getContentAsString();
+		Number id = JsonPath.read(aberta, "$.dados.id");
+		mvc.perform(patch("/investigacoes/{id}/iniciar", id).header(HttpHeaders.AUTHORIZATION, lojista))
+				.andExpect(status().isForbidden());
+		mvc.perform(patch("/investigacoes/{id}/iniciar", id).header(HttpHeaders.AUTHORIZATION, analista))
+				.andExpect(status().isOk());
+		mvc.perform(patch("/investigacoes/{id}/concluir", id).header(HttpHeaders.AUTHORIZATION, analista)
+				.contentType(MediaType.APPLICATION_JSON).content("{\"parecer\":\"Operação revisada.\"}"))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.dados.status").value("CONCLUIDA"));
+		mvc.perform(get("/investigacoes/{id}/relatorio", id).header(HttpHeaders.AUTHORIZATION, analista))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.dados.transacoes[0].classificacao").value("SUSPEITA"))
+				.andExpect(jsonPath("$.dados.transacoes[0].scoreFraude").value(0.9));
+	}
+
+	@Test
+	void reverteLoteCsvQuandoUmaLinhaEhInvalida() throws Exception {
+		var mvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).addFilters(securityFilter).build();
+		String lojista = fazerLogin(mvc, "lojista@teste.com", "senha12345");
+		Long contaId = contaRepository.findByTitularEmail("lojista@teste.com").orElseThrow().getId();
+		mvc.perform(multipart("/transacoes/conta/{id}/importar", contaId)
+				.file(csv("lote-reverter,120.00,2026-12-07T12:00:00,PIX,",
+						"lote-invalido,-1.00,2026-12-07T12:00:00,PIX,"))
+				.header(HttpHeaders.AUTHORIZATION, lojista))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.startsWith("Linha 3:")));
+		assertThat(transacaoRepository.existsByIdentificadorExterno("lote-reverter")).isFalse();
+	}
+
+	private MockMultipartFile csv(String... linhas) {
+		String conteudo = "identificadorExterno,valor,dataHora,formaPagamento,identificadorCartao\n"
+				+ String.join("\n", linhas);
+		return new MockMultipartFile("arquivo", "transacoes.csv", "text/csv",
+				conteudo.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 	}
 
 	@Test
@@ -188,7 +328,7 @@ class SentinelabankApplicationTests {
 
 		String cadastro = mvc.perform(post("/lojistas").contentType(MediaType.APPLICATION_JSON).content("""
 				{"nome":"Outro","email":"cadastro@teste.com","senha":"outra-senha",
-				 "nomeEstabelecimento":"Outra loja","documento":"11222333000181","perfil":"ANALISTA"}
+				 "nomeEstabelecimento":"Outra loja","documento":"52998224725","perfil":"ANALISTA"}
 				""")).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
 		Number outraConta = JsonPath.read(cadastro, "$.dados.conta.id");
 		assertThat(JsonPath.<Integer>read(cadastro, "$.status")).isEqualTo(201);
@@ -238,7 +378,7 @@ class SentinelabankApplicationTests {
 		Transacao primeira = criarTransacao("pedido-1", conta);
 		Usuario outroTitular = usuarioRepository.save(
 				new Usuario("Outro lojista", "outro@example.com", "hash-de-teste", PerfilUsuario.LOJISTA));
-		Conta outraConta = contaRepository.save(new Conta("0002", "Outra loja", "11222333000181", outroTitular));
+		Conta outraConta = contaRepository.save(new Conta("0002", "Outra loja", "52998224725", outroTitular));
 		Transacao segunda = criarTransacao("pedido-2", outraConta);
 
 		assertThatThrownBy(() -> new Investigacao("Título", "Descrição", analista, List.of()))

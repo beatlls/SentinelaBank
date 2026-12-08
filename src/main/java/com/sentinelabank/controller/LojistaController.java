@@ -31,7 +31,7 @@ public class LojistaController {
             useReturnTypeSchema = true)
     @ApiResponse(responseCode = "400", description = "Dados inválidos",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
-    @ApiResponse(responseCode = "409", description = "E-mail já cadastrado",
+    @ApiResponse(responseCode = "409", description = "E-mail ou CPF/CNPJ já cadastrado",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
     public ResponseEntity<ResultModel<CadastroLojistaResponse>> cadastrar(
             @Valid

@@ -14,6 +14,16 @@ import org.springframework.context.annotation.Configuration;
 public class SwaggerConfig {
 
     @Bean
+    public GroupedOpenApi dashboardsApi() {
+        return grupo("dashboards", "Dashboards");
+    }
+
+    @Bean
+    public GroupedOpenApi investigacoesApi() {
+        return grupo("investigacoes", "Investigações");
+    }
+
+    @Bean
     public GroupedOpenApi analistasApi() {
         return grupo("analistas", "Analistas");
     }
