@@ -3,6 +3,7 @@ package com.sentinelabank.controller;
 import com.sentinelabank.dto.ChatRequest;
 import com.sentinelabank.dto.ChatResponse;
 import com.sentinelabank.service.ChatService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -12,8 +13,8 @@ import org.springframework.web.bind.annotation.RestController;
 import java.security.Principal;
 
 @RestController
-@RequestMapping("/api/chat")
-
+@RequestMapping("/chat")
+@SecurityRequirement(name = "bearerAuth")
 public class ChatController {
 
     private final ChatService chatService;
