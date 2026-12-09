@@ -1,5 +1,23 @@
 # SentinelaBank
 
+## Deploy no Render
+
+O `Dockerfile` da raiz sobe Spring Boot e FastAPI na mesma imagem. O Spring atende a porta `PORT` do Render e serve o Swagger, o portal do analista e o SenSen. A API Python treina o modelo na inicialização e atende apenas em `127.0.0.1:8000`, dentro do contêiner. O H2 grava em `/app/dados`.
+
+1. Envie o `Dockerfile`, o `render.yaml` e as demais alterações para o GitHub. No Render, crie um **Blueprint**, selecione o repositório e a branch, e revise o plano antes de aplicar. O Blueprint usa o plano pago `1c-2g` para rodar Java e Python juntos e inclui um disco de 1 GB para o H2.
+2. Preencha as variáveis solicitadas pelo Render. Use `GROQ_API_KEY` com a chave do Groq, `SENTINELA_JWT_SECRET` com pelo menos 32 bytes aleatórios em Base64 e `SENTINELA_ANALISTA_BOOTSTRAP_KEY` com uma segunda chave aleatória em Base64 para o primeiro analista. Guarde as chaves fora do Git.
+3. Após o deploy, confira `/saude` e abra `/swagger-ui/index.html` no endereço público. Use o grupo **Analistas** para cadastrar o primeiro analista no banco do Render e acesse o portal em `/analista/login.html`. As contas e transações locais ficam no banco local. O disco do Render começa vazio.
+
+Para testar a mesma imagem no Docker Desktop, crie um arquivo local `.env` com as três variáveis acima e execute os comandos na raiz do projeto.
+
+```powershell
+docker build -t sentinelabank .
+docker volume create sentinelabank-dados
+docker run --rm --name sentinelabank --env-file .env -p 8081:10000 -v sentinelabank-dados:/app/dados sentinelabank
+```
+
+Abra [http://localhost:8081/saude](http://localhost:8081/saude), o [Swagger](http://localhost:8081/swagger-ui/index.html) e o [portal do analista](http://localhost:8081/analista/login.html). Para verificar a integração com o ML, registre uma venda e confira em `GET /transacoes/{id}` se a origem passa para `MODELO`. Para verificar o SenSen, envie uma mensagem autenticada em `POST /chat`.
+
 ## Cadastro e autenticação
 
 Defina `SENTINELA_JWT_SECRET` com uma chave aleatória de pelo menos 32 bytes codificada em Base64.

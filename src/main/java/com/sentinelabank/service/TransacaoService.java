@@ -126,21 +126,7 @@ public class TransacaoService {
     public List<TransacaoResponse> listarPorConta(Long contaId) {
         return transacaoRepository.findByContaId(contaId)
                 .stream()
-                .map(this::converter)
+                .map(TransacaoResponse::from)
                 .toList();
-    }
-
-    private TransacaoResponse converter(Transacao transacao) {
-        return new TransacaoResponse(
-                transacao.getId(),
-                transacao.getIdentificadorExterno(),
-                transacao.getValor(),
-                transacao.getDataHora(),
-                transacao.getFormaPagamento(),
-                transacao.getClassificacao(),
-                transacao.getScoreFraude(),
-                transacao.getStatus(),
-                transacao.getIdentificadorCartao(),
-                transacao.getConta().getId());
     }
 }

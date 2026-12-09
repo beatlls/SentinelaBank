@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: sentinelabank
+    runtime: docker
+    plan: 1c-2g
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /saude
+    disk:
+      name: sentinelabank-dados
+      mountPath: /app/dados
+      sizeGB: 1
+    envVars:
+      - key: SERVER_REQUEST_HEADER_FORWARDED_STRATEGY
+        value: framework
+      - key: GROQ_API_KEY
+        sync: false
+      - key: SENTINELA_JWT_SECRET
+        sync: false
+      - key: SENTINELA_ANALISTA_BOOTSTRAP_KEY
+        sync: false

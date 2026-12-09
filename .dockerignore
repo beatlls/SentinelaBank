@@ -1,0 +1,14 @@
+**
+!pom.xml
+!src/
+!src/main/
+!src/main/**
+!ml/
+!ml/requirements.txt
+!ml/api.py
+!ml/atributos.py
+!ml/treinar_modelo.py
+!ml/dados/
+!ml/dados/transacoes_equipe_11.csv
+!docker/
+!docker/start.py
