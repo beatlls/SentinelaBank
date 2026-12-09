@@ -1,47 +1,35 @@
-# Modelo de fraude (machine learning)
+# Modelo de fraude e análise de investigações
 
-O Spring chama esta API para obter o score de fraude de cada transação. Se a API estiver fora do ar, o `FraudeService` usa a regra antiga (valor ≥ 3500 → 0,90) como plano B.
+## Execução local no Windows
 
-## Como rodar (Windows / PowerShell, a partir da pasta `ml/`)
+Use Python 3.12+ e execute a partir da pasta `ml/`.
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python treinar_modelo.py          # gera modelo_sentinela.joblib e colunas_sentinela.joblib
-uvicorn api:app --port 8000
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn api:app --host 127.0.0.1 --port 8000
 ```
 
-Documentação interativa: http://localhost:8000/docs
+A API treina uma árvore em memória na inicialização, a partir do CSV versionado e com a semente 42. Os arquivos `.joblib` antigos são históricos. O serviço inicia com o modelo reconstruído.
 
-## Arquivos
+Documentação interativa em [http://localhost:8000/docs](http://localhost:8000/docs).
 
-| Arquivo | Para que serve |
-| --- | --- |
-| `Projeto_3_Detector_De_Fraudes.ipynb` | Notebook original do Projeto 3 (caminho do CSV agora relativo) |
-| `dados/transacoes_equipe_11.csv` | Dataset da equipe 11 |
-| `treinar_modelo.py` | Retreina a árvore (profundidade 4) só com as colunas que o Java fornece |
-| `api.py` | API FastAPI com `POST /prever` |
-| `requirements.txt` | Versões exatas das bibliotecas |
+## Contrato
 
-## Colunas do modelo
+- `GET /saude` indica que o serviço iniciou com o modelo.
+- `POST /prever` recebe `{"valor":5200.0,"dataHora":"2026-12-09T16:40:00","transacoes24h":1}`. Retorna `suspeita` e a `probabilidade` sem arredondar. Use data e hora local ISO 8601 sem fuso.
+- `POST /prever/investigacoes` recebe `totalTransacoes`, `transacoesSuspeitas`, `contasComSuspeitas` e `cartaoSuspeitoEmMultiplasContas`. A regra retorna `ELEVADO` para suspeitas em ao menos duas contas, `ATENCAO` para suspeitas em uma conta e `SEM_INDICIO` para casos sem transações suspeitas. O resultado é um indicador de triagem calculado por regras.
 
-`valor`, `hora`, `dia_semana`, `fim_de_semana`, `risco_madrugada` (0h a 5h) e `transacoes_24h` (transações da conta nas últimas 24 h, contando a atual).
+## Treino e avaliação
 
-## Resultado (validação cruzada, 5 partes)
+O treino e a API compartilham a extração de valor, hora, dia da semana e indicadores de fim de semana e madrugada. A janela de 24 horas é inclusiva nas duas pontas. No treino ela é recalculada por `conta_origem` a partir das linhas limpas do CSV, incluindo a transação atual e empates no horário. Em execução, usa o histórico já persistido da conta comercial na mesma janela.
 
-| Modelo | Precisão | Recall |
-| --- | --- | --- |
-| Original do notebook (todas as colunas do banco) | 0,90 | 0,85 |
-| SentinelaBank (sem `destino_novo`) | 0,79 | 0,73 |
+Para imprimir precisão e recall com contas inéditas e com um período posterior ao treino, execute:
 
-O recall cai porque o SentinelaBank não tem a coluna `destino_novo`, a mais forte do dataset.
-
-## Exemplo
-
-```json
-POST /prever
-{"valor": 5200.00, "dataHora": "2026-06-06T16:40:00", "transacoes24h": 3}
-
-{"suspeita": true, "probabilidade": 0.957}
+```powershell
+.\.venv\Scripts\python.exe treinar_modelo.py
 ```
+
+A aplicação guarda novos resultados de vendas com origem `MODELO` ou `SIMULACAO`. No Spring, mantenha `SENTINELA_ML_HABILITADO=true` para usar a API e configure `SENTINELA_ML_URL` com o endereço do serviço. O cadastro e a importação de CSV retornam inicialmente com as vendas pendentes. O processamento tenta novamente em segundo plano caso o Python esteja indisponível. Use `false` apenas para ativar a simulação local por valor.
+
+Ao iniciar uma investigação, o Spring aguarda a classificação das vendas vinculadas e envia somente indicadores agregados. Consulte `analiseAutomaticaSolicitada` e `riscoAutomatico` em `GET /investigacoes/{id}` ou no relatório JSON. Quando a análise foi solicitada e o risco ainda está vazio, o processamento está pendente. O parecer do analista pode ser registrado nesse período.

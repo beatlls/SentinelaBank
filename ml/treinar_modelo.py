@@ -1,100 +1,73 @@
-"""
-Retreina a árvore de decisão do Projeto 3 usando SÓ as colunas que o
-SentinelaBank (Java) consegue fornecer.
-
-Rodar a partir da pasta ml/:
-    python treinar_modelo.py
-
-Gera:
-    modelo_sentinela.joblib   -> árvore treinada
-    colunas_sentinela.joblib  -> lista de colunas, na ordem do treino
-"""
+"""Treina o modelo com os atributos que o SentinelaBank envia em produção."""
+from bisect import bisect_left, bisect_right
 from pathlib import Path
 
-import joblib
 import pandas as pd
-from sklearn.model_selection import StratifiedKFold, cross_validate
-from sklearn.tree import DecisionTreeClassifier, export_text
+from sklearn.metrics import make_scorer, precision_score, recall_score
+from sklearn.model_selection import StratifiedGroupKFold, cross_validate
+from sklearn.tree import DecisionTreeClassifier
 
-PASTA = Path(__file__).resolve().parent
-CSV = PASTA / "dados" / "transacoes_equipe_11.csv"  # caminho relativo (antes: /content/...)
+from atributos import COLUNAS_SENTINELA, extrair_atributos
 
-# Colunas que o Java tem (valor e dataHora) ou consegue calcular (transacoes_24h).
-COLUNAS_SENTINELA = [
-    "valor",
-    "hora",
-    "dia_semana",
-    "fim_de_semana",
-    "risco_madrugada",
-    "transacoes_24h",
-]
+CSV = Path(__file__).resolve().parent / "dados" / "transacoes_equipe_11.csv"
 
 
-def limpar(df: pd.DataFrame) -> pd.DataFrame:
-    """Mesma limpeza da Parte 1 do notebook."""
-    df = df.copy()
-    df = df.drop_duplicates()
-    df["modalidade"] = df["modalidade"].str.strip().str.lower()
-    df = df.dropna(subset=["valor"])
-    df["categoria"] = df["categoria"].fillna("nao_informada")
-    df["idade_conta_destino_dias"] = df["idade_conta_destino_dias"].fillna(-1)
-    df = df[df["idade_cliente"] > 0]
-    df = df[df["transacoes_24h"] >= 0]
-    df["data_hora"] = pd.to_datetime(df["data_hora"])
-    return df
+def carregar_dados():
+    brutos = pd.read_csv(CSV).drop_duplicates()
+    brutos["data_hora"] = pd.to_datetime(brutos["data_hora"], errors="coerce", format="mixed")
+    df = brutos[
+        brutos["valor"].gt(0)
+        & brutos["data_hora"].notna()
+        & brutos["conta_origem"].notna()
+        & brutos["idade_cliente"].gt(0)
+        & brutos["suspeita"].isin([0, 1])
+    ].copy()
+    return df.sort_values("data_hora").reset_index(drop=True)
 
 
-def criar_colunas_de_data(df: pd.DataFrame) -> pd.DataFrame:
-    """As MESMAS regras ficam repetidas na api.py. Se mudar aqui, mude lá."""
-    df = df.copy()
-    df["hora"] = df["data_hora"].dt.hour
-    df["dia_semana"] = df["data_hora"].dt.dayofweek  # 0 = segunda ... 6 = domingo
-    df["fim_de_semana"] = (df["dia_semana"] >= 5).astype(int)
-    df["risco_madrugada"] = df["hora"].between(0, 5).astype(int)
-    return df
+def criar_atributos(df):
+    # O banco conta por conta comercial em [dataHora - 24h, dataHora], incluindo empates.
+    janela = pd.Timedelta(hours=24)
+    horarios = df.groupby("conta_origem")["data_hora"].agg(lambda valores: sorted(valores)).to_dict()
+    linhas = []
+    for t in df.itertuples(index=False):
+        tempos = horarios[t.conta_origem]
+        total = bisect_right(tempos, t.data_hora) - bisect_left(tempos, t.data_hora - janela)
+        linhas.append(extrair_atributos(t.valor, t.data_hora, total))
+    return pd.DataFrame(linhas, columns=COLUNAS_SENTINELA, index=df.index)
 
 
-def avaliar(nome, X, y, cv):
-    arvore = DecisionTreeClassifier(max_depth=4, random_state=42)
-    r = cross_validate(arvore, X, y, cv=cv, scoring=["precision", "recall"])
-    precisao = r["test_precision"].mean()
-    recall = r["test_recall"].mean()
-    print(f"{nome:<45} precisão {precisao:.2f} | recall {recall:.2f}")
-    return precisao, recall
+def nova_arvore():
+    return DecisionTreeClassifier(max_depth=4, random_state=42)
 
 
-def main():
-    df = criar_colunas_de_data(limpar(pd.read_csv(CSV)))
-    y = df["suspeita"]
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+def treinar():
+    df = carregar_dados()
+    return nova_arvore().fit(criar_atributos(df), df["suspeita"])
 
-    print(f"Transações após limpeza: {len(df)} ({y.sum()} fraudes)\n")
 
-    # Referência: o modelo original (todas as colunas do banco), igual à Parte 4.
-    colunas_remover = ["id_transacao", "conta_origem", "conta_destino", "data_hora", "suspeita",
-                       "fim_de_semana", "risco_madrugada"]
-    base = df.drop(columns=colunas_remover)
-    # mesma ordem de colunas do notebook: ..., dia_semana, hora
-    base = base[[c for c in base.columns if c not in ("hora", "dia_semana")] + ["dia_semana", "hora"]]
-    X_original = pd.get_dummies(base, dtype=int)
-    avaliar("Original (todas as colunas do banco)", X_original, y, cv)
+def avaliar():
+    df = carregar_dados()
+    x, y = criar_atributos(df), df["suspeita"]
+    resultados = cross_validate(
+        nova_arvore(), x, y, groups=df["conta_origem"],
+        cv=StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42),
+        scoring={
+            "precisao": make_scorer(precision_score, zero_division=0),
+            "recall": make_scorer(recall_score, zero_division=0),
+        },
+    )
+    print(f"Por conta (5 partes): precisão={resultados['test_precisao'].mean():.3f}, "
+          f"recall={resultados['test_recall'].mean():.3f}")
 
-    # Versão SentinelaBank: só o que o Java fornece.
-    X = df[COLUNAS_SENTINELA]
-    avaliar("SentinelaBank (sem destino_novo)", X, y, cv)
-
-    # Só para a apresentação: quanto a coluna destino_novo pesa sozinha.
-    X_com_destino = X.assign(destino_novo=(df["destino_novo"] == "sim").astype(int))
-    avaliar("SentinelaBank + destino_novo (referência)", X_com_destino, y, cv)
-
-    # Modelo final: treina com todas as linhas e salva.
-    modelo = DecisionTreeClassifier(max_depth=4, random_state=42).fit(X, y)
-    joblib.dump(modelo, PASTA / "modelo_sentinela.joblib")
-    joblib.dump(COLUNAS_SENTINELA, PASTA / "colunas_sentinela.joblib")
-
-    print("\nÁrvore salva em modelo_sentinela.joblib:\n")
-    print(export_text(modelo, feature_names=COLUNAS_SENTINELA))
+    corte = df["data_hora"].iloc[int(len(df) * 0.8)]
+    treino = df["data_hora"] < corte
+    previsto = nova_arvore().fit(x[treino], y[treino]).predict(x[~treino])
+    print(f"Por período (corte em {corte}): "
+          f"precisão={precision_score(y[~treino], previsto, zero_division=0):.3f}, "
+          f"recall={recall_score(y[~treino], previsto, zero_division=0):.3f}, "
+          f"suspeitas no teste={y[~treino].sum()}")
 
 
 if __name__ == "__main__":
-    main()
+    avaliar()

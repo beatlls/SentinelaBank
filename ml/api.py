@@ -1,34 +1,30 @@
-"""
-API de previsão de fraude do SentinelaBank.
+"""API de previsão de fraude e análise de investigações do SentinelaBank."""
+from contextlib import asynccontextmanager
+from typing import Literal
 
-Rodar a partir da pasta ml/:
-    uvicorn api:app --port 8000
-
-Documentação interativa: http://localhost:8000/docs
-"""
-from datetime import datetime
-from pathlib import Path
-
-import joblib
 import pandas as pd
-from fastapi import FastAPI
-from pydantic import BaseModel, Field
+from fastapi import FastAPI, Request
+from pydantic import BaseModel, Field, NaiveDatetime, model_validator
 
-PASTA = Path(__file__).resolve().parent
+from atributos import COLUNAS_SENTINELA, extrair_atributos
+from treinar_modelo import treinar
 
-# Carrega uma única vez, na partida da API.
-modelo = joblib.load(PASTA / "modelo_sentinela.joblib")
-colunas = joblib.load(PASTA / "colunas_sentinela.joblib")
-INDICE_FRAUDE = list(modelo.classes_).index(1)
 
-app = FastAPI(title="SentinelaBank - Modelo de Fraude")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    modelo = treinar()
+    app.state.modelo = modelo
+    app.state.indice_fraude = list(modelo.classes_).index(1)
+    yield
+
+
+app = FastAPI(title="SentinelaBank - Modelo de Fraude", lifespan=lifespan)
 
 
 class Transacao(BaseModel):
-    # Nomes iguais aos do record PrevisaoRequest do Java.
-    valor: float = Field(gt=0, examples=[5200.00])
-    dataHora: datetime = Field(examples=["2026-06-06T16:40:00"])
-    transacoes24h: int = Field(ge=0, examples=[3])
+    valor: float = Field(gt=0, allow_inf_nan=False, examples=[5200.00])
+    dataHora: NaiveDatetime = Field(examples=["2026-06-06T16:40:00"])
+    transacoes24h: int = Field(ge=1, examples=[3])
 
 
 class Previsao(BaseModel):
@@ -36,21 +32,42 @@ class Previsao(BaseModel):
     probabilidade: float
 
 
-@app.post("/prever", response_model=Previsao)
-def prever(t: Transacao) -> Previsao:
-    # Mesmas regras de criar_colunas_de_data() do treinar_modelo.py.
-    linha = {
-        "valor": t.valor,
-        "hora": t.dataHora.hour,
-        "dia_semana": t.dataHora.weekday(),  # 0 = segunda ... 6 = domingo (igual ao pandas)
-        "fim_de_semana": int(t.dataHora.weekday() >= 5),
-        "risco_madrugada": int(0 <= t.dataHora.hour <= 5),
-        "transacoes_24h": t.transacoes24h,
-    }
-    entrada = pd.DataFrame([linha])[colunas]  # garante a ordem do treino
-    probabilidade = float(modelo.predict_proba(entrada)[0, INDICE_FRAUDE])
-    return Previsao(suspeita=probabilidade >= 0.5, probabilidade=round(probabilidade, 3))
+class Investigacao(BaseModel):
+    totalTransacoes: int = Field(gt=0)
+    transacoesSuspeitas: int = Field(ge=0)
+    contasComSuspeitas: int = Field(ge=0)
+    cartaoSuspeitoEmMultiplasContas: bool
 
+    @model_validator(mode="after")
+    def validar_totais(self):
+        if not self.contasComSuspeitas <= self.transacoesSuspeitas <= self.totalTransacoes:
+            raise ValueError("Os totais de suspeitas e contas são inconsistentes.")
+        if self.transacoesSuspeitas > 0 and self.contasComSuspeitas == 0:
+            raise ValueError("Transações suspeitas precisam estar vinculadas a uma conta.")
+        if self.cartaoSuspeitoEmMultiplasContas and self.contasComSuspeitas < 2:
+            raise ValueError("O padrão de cartão exige suspeitas em pelo menos duas contas.")
+        return self
+
+
+class AnaliseInvestigacao(BaseModel):
+    risco: Literal["SEM_INDICIO", "ATENCAO", "ELEVADO"]
+
+
+@app.post("/prever", response_model=Previsao)
+def prever(transacao: Transacao, request: Request) -> Previsao:
+    atributos = extrair_atributos(transacao.valor, transacao.dataHora, transacao.transacoes24h)
+    entrada = pd.DataFrame([atributos], columns=COLUNAS_SENTINELA)
+    probabilidade = float(request.app.state.modelo.predict_proba(entrada)[0, request.app.state.indice_fraude])
+    return Previsao(suspeita=probabilidade >= 0.5, probabilidade=probabilidade)
+
+
+@app.post("/prever/investigacoes", response_model=AnaliseInvestigacao)
+def analisar_investigacao(caso: Investigacao) -> AnaliseInvestigacao:
+    if caso.cartaoSuspeitoEmMultiplasContas or caso.contasComSuspeitas >= 2:
+        return AnaliseInvestigacao(risco="ELEVADO")
+    if caso.transacoesSuspeitas > 0:
+        return AnaliseInvestigacao(risco="ATENCAO")
+    return AnaliseInvestigacao(risco="SEM_INDICIO")
 
 @app.get("/saude")
 def saude():

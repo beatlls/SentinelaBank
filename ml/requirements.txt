@@ -1,4 +1,4 @@
-# Versões exatas usadas para treinar modelo_sentinela.joblib (Python 3.11+)
+# Python 3.12+. Versões fixadas para treino e inferência.
 scikit-learn==1.9.1
 pandas==3.0.5
 numpy==2.5.3

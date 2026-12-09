@@ -1,6 +1,7 @@
 package com.sentinelabank.entity;
 
 import com.sentinelabank.enums.PerfilUsuario;
+import com.sentinelabank.enums.RiscoInvestigacao;
 import com.sentinelabank.enums.StatusInvestigacao;
 import com.sentinelabank.exception.RegraNegocioException;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -56,6 +57,11 @@ public class Investigacao {
     @Schema(description = "Parecer registrado na conclusão", accessMode = Schema.AccessMode.READ_ONLY)
     private String parecer;
 
+    @Enumerated(EnumType.STRING)
+    private RiscoInvestigacao riscoAutomatico;
+
+    private Boolean analiseAutomaticaSolicitada;
+
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "analista_id", nullable = false)
@@ -90,6 +96,13 @@ public class Investigacao {
             throw new RegraNegocioException("Apenas investigações abertas podem ser iniciadas.");
         }
         status = StatusInvestigacao.EM_ANDAMENTO;
+        analiseAutomaticaSolicitada = true;
+    }
+
+    public void registrarRiscoAutomatico(RiscoInvestigacao risco) {
+        if (Boolean.TRUE.equals(analiseAutomaticaSolicitada) && riscoAutomatico == null) {
+            riscoAutomatico = java.util.Objects.requireNonNull(risco);
+        }
     }
 
     public void concluir(String parecer) {

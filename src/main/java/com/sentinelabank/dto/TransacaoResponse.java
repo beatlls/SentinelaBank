@@ -3,6 +3,7 @@ package com.sentinelabank.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import com.sentinelabank.enums.ClassificacaoFraude;
+import com.sentinelabank.enums.OrigemClassificacao;
 import com.sentinelabank.entity.Transacao;
 import com.sentinelabank.enums.FormaPagamento;
 import com.sentinelabank.enums.StatusTransacao;
@@ -23,11 +24,13 @@ public record TransacaoResponse(
         StatusTransacao status,
         String identificadorCartao,
         @Schema(description = "ID da conta comercial", example = "1")
-        Long contaId ) {
+        Long contaId,
+        @Schema(description = "Origem do resultado. Ausente em transações pendentes ou anteriores a este campo.")
+        OrigemClassificacao origemClassificacao) {
     public static TransacaoResponse from(Transacao transacao) {
         return new TransacaoResponse(transacao.getId(), transacao.getIdentificadorExterno(), transacao.getValor(),
                 transacao.getDataHora(), transacao.getFormaPagamento(), transacao.getClassificacao(),
                 transacao.getScoreFraude(), transacao.getStatus(), transacao.getIdentificadorCartao(),
-                transacao.getConta().getId());
+                transacao.getConta().getId(), transacao.getOrigemClassificacao());
     }
 }
