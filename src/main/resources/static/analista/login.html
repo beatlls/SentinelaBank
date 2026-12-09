@@ -85,6 +85,23 @@
             color: var(--grey-600);
         }
 
+        .login-demo {
+            margin-top: var(--esp-4);
+            padding: 1rem;
+            border: 1px solid var(--grey-600);
+            border-radius: var(--raio-p);
+            overflow-wrap: anywhere;
+        }
+        .login-demo p { margin-top: .5rem; }
+
+        body {
+            background-image: url("fundo.png");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+        }
+
     </style>
 
 </head>
@@ -133,6 +150,12 @@
             </p>
 
         </div>
+
+        <section class="login-demo" aria-label="Acesso demonstrativo">
+            <strong>Acesso demonstrativo</strong>
+            <p class="body-small"><strong>E-mail:</strong> analista@sentinela.com</p>
+            <p class="body-small"><strong>Senha:</strong> Sentinela123</p>
+        </section>
 
         <div id="mensagem-erro"
              class="login-error"

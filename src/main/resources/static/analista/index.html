@@ -270,7 +270,7 @@
         </header>
 
         <nav id="menu-completo"
-             class="notification-panel"
+             class="mobile-menu"
              aria-label="Menu completo"
              hidden>
 
@@ -398,19 +398,7 @@
                         nossos clientes.
                     </p>
 
-                    <div class="quick-actions">
 
-                        <button type="button"
-                                class="btn btn-primary"
-                                data-page="relatorios">
-
-                            <i data-lucide="plus"></i>
-
-                            Criar novo relatório
-
-                        </button>
-
-                    </div>
 
                 </section>
 
@@ -438,9 +426,7 @@
                                 0
                             </strong>
 
-                            <p class="indicator-context">
-                                Investigações finalizadas
-                            </p>
+
 
                         </article>
 
@@ -458,9 +444,7 @@
                                 0
                             </strong>
 
-                            <p class="indicator-context">
-                                Investigações em aberto
-                            </p>
+
 
                         </article>
 
@@ -478,9 +462,7 @@
                                 0
                             </strong>
 
-                            <p class="indicator-context">
-                                Contas sinalizadas
-                            </p>
+
 
                         </article>
 
@@ -498,9 +480,7 @@
                                 Não informado
                             </strong>
 
-                            <p class="indicator-context">
-                                Valores indisponíveis para saída
-                            </p>
+
 
                         </article>
 
@@ -532,9 +512,7 @@
                                 0
                             </strong>
 
-                            <p class="indicator-context">
-                                Movimentações registradas
-                            </p>
+
 
                         </article>
 
@@ -552,9 +530,7 @@
                                 0
                             </strong>
 
-                            <p class="indicator-context">
-                                Movimentações sinalizadas
-                            </p>
+
 
                         </article>
 
@@ -572,9 +548,7 @@
                                 R$ 0,00
                             </strong>
 
-                            <p class="indicator-context">
-                                Total de valores suspeitos
-                            </p>
+
 
                         </article>
 
@@ -592,9 +566,7 @@
                                 0%
                             </strong>
 
-                            <p class="indicator-context">
-                                Proporção de transações suspeitas
-                            </p>
+
 
                         </article>
 
@@ -608,11 +580,7 @@
 
                         <h2>Casos em análise</h2>
 
-                        <button type="button"
-                                class="btn btn-tertiary"
-                                data-page="analises">
-                            Ver todos
-                        </button>
+
 
                     </div>
 
@@ -698,13 +666,7 @@
 
                                 <option value="">Todos</option>
 
-                                <option value="Thayna">
-                                    Thayna
-                                </option>
-
-                                <option value="Maria Giovanna">
-                                    Maria Giovanna
-                                </option>
+                                <option value="Coraline">Coraline</option>
 
                             </select>
 
@@ -1120,11 +1082,8 @@
                                 Transações selecionadas
                             </label>
 
-                            <input type="text"
-                                   id="transacoes-relatorio"
-                                   class="form-control"
-                                   placeholder="Nenhuma transação selecionada"
-                                   readonly>
+                            <select id="transacoes-relatorio" class="form-control" multiple size="5" aria-describedby="ajuda-transacoes"></select>
+                            <p id="ajuda-transacoes" class="caption">Selecione a conta e as transações desejadas.</p>
 
                         </div>
 
@@ -1270,9 +1229,9 @@
 
                 <div class="page-header">
                     <div>
-                        <h1>Assistente Sentinela</h1>
+                        <h1>Assistente Sensen</h1>
                         <p class="text-secondary">
-                            Sua parceira de investigação de PLD e Fraude.
+                            Assistente de segurança e prevenção de fraudes.
                         </p>
                     </div>
                 </div>
@@ -1281,10 +1240,10 @@
 
                     <img src="assistente.png"
                          class="assistente-mascote"
-                         alt="Sentinela">
+                         alt="Sensen">
 
                     <div class="assistente-texto">
-                        <h2>Oi! Sou a Sentinela, sua parceira de investigação! 🔎</h2>
+                        <h2>Oi, eu sou o Sensen, seu parceiro de investigação! 🔎</h2>
                         <p>
                             Estou aqui para ajudar você a identificar transações
                             suspeitas, analisar contas e elaborar pareceres.
@@ -1305,7 +1264,7 @@
                        class="body-small"
                        role="status"
                        hidden>
-                        Sentinela está digitando...
+                        Sensen está digitando...
                     </p>
 
                     <form id="form-chat" class="chat-input">
@@ -1317,7 +1276,7 @@
                         <input type="text"
                                id="chat-pergunta"
                                class="form-control"
-                               placeholder="O que vamos investigar hoje?"
+                               placeholder="Digite sua pergunta..."
                                required>
 
                         <button type="submit" class="btn btn-primary">
@@ -1327,33 +1286,16 @@
 
                     </form>
 
+                    <p class="label-medium chat-suggestions-title">Sugestões de perguntas</p>
                     <div class="chat-suggestions">
-
-                        <button type="button" class="chip">
-                            <i data-lucide="search"></i>
-                            Quais transações são suspeitas?
-                        </button>
-
-                        <button type="button" class="chip">
-                            <i data-lucide="chart-no-axes-combined"></i>
-                            Quais padrões de fraude devo investigar?
-                        </button>
-
-                        <button type="button" class="chip">
-                            <i data-lucide="shield-alert"></i>
-                            Quais investigações estão em aberto?
-                        </button>
-
-                        <button type="button" class="chip">
-                            <i data-lucide="file-text"></i>
-                            Me ajude a elaborar um parecer.
-                        </button>
-
+                        <button type="button" class="chip"><i data-lucide="shield-alert"></i>Tenho algum alerta de fraude?</button>
+                        <button type="button" class="chip"><i data-lucide="bell"></i>Tenho alertas não visualizados?</button>
+                        <button type="button" class="chip"><i data-lucide="chart-pie"></i>Qual é o score de fraude das transações?</button>
+                        <button type="button" class="chip"><i data-lucide="search"></i>Consulte a transação de ID 3.</button>
                     </div>
 
                     <p class="caption assistente-aviso">
-                        A Sentinela auxilia nas investigações.
-                        A decisão final é sempre do analista.
+                        Sensen auxilia na consulta de informações. Um alerta não confirma fraude.
                     </p>
 
                 </div>
