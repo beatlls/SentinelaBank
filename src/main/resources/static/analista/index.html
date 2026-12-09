@@ -3,11 +3,10 @@
 
 <head>
     <meta charset="UTF-8">
-
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-    <title>SentinelaBank | Portal do Analista</title>
+    <title>Sentinela Bank | Portal do Analista</title>
 
     <link rel="stylesheet" href="style.css">
 </head>
@@ -20,12 +19,27 @@
 
 <div class="app-layout" id="app">
 
-    <!-- MENU LATERAL -->
-
     <aside class="sidebar">
 
-        <div class="brand">
-            SentinelaBank
+        <div class="brand marca marca-sidebar">
+
+            <svg viewBox="0 0 32 32"
+                 aria-hidden="true"
+                 focusable="false">
+
+                <path d="M16 2.5 4.5 7v8.2c0 7.1 4.9 12.4 11.5 14.3 6.6-1.9 11.5-7.2 11.5-14.3V7z"
+                      fill="currentColor"></path>
+
+                <path d="M7.5 14.2 13 15.4M7.5 19l5.5-1.4M24.5 14.2 19 15.4M24.5 19l-5.5-1.4"
+                      fill="none"
+                      stroke="var(--white-light)"
+                      stroke-width="2.2"
+                      stroke-linecap="round"></path>
+
+            </svg>
+
+            <span>Sentinela Bank</span>
+
         </div>
 
         <p class="caption desktop-only">
@@ -115,12 +129,7 @@
 
     </aside>
 
-
-    <!-- ÁREA PRINCIPAL -->
-
     <div class="main-area">
-
-        <!-- CABEÇALHO -->
 
         <header class="topbar">
 
@@ -145,12 +154,20 @@
 
             <div class="topbar-actions">
 
-                <!-- SINO DE NOTIFICAÇÕES -->
+                <button type="button"
+                        class="icon-button"
+                        id="btn-tema"
+                        aria-label="Ativar tema escuro"
+                        aria-pressed="false">
+
+                    <i data-lucide="moon"></i>
+
+                </button>
 
                 <button type="button"
                         class="icon-button notification-button"
                         id="btn-notificacoes"
-                        aria-label="3 alertas não vistos"
+                        aria-label="Nenhum alerta não visto"
                         aria-expanded="false"
                         aria-controls="painel-notificacoes">
 
@@ -158,38 +175,99 @@
 
                     <span class="notification-count"
                           id="contador-alertas"
-                          aria-hidden="true">
-                        3
+                          aria-hidden="true"
+                          hidden>
+                        0
                     </span>
 
                 </button>
 
-                <!-- PERFIL -->
+                <div class="profile-wrapper"
+                     id="perfil-wrapper">
 
-                <div class="avatar"
-                     id="avatar-analista"
-                     aria-hidden="true">
-                    T
-                </div>
+                    <button type="button"
+                            class="profile-button"
+                            id="btn-perfil"
+                            aria-expanded="false"
+                            aria-controls="painel-perfil"
+                            aria-label="Abrir perfil do analista">
 
-                <div>
+                        <span class="avatar"
+                              id="avatar-analista"
+                              aria-hidden="true">
+                            T
+                        </span>
 
-                    <strong id="nome-analista">
-                        Thayna
-                    </strong>
+                        <span class="profile-information">
 
-                    <p class="caption">
-                        Analista
-                    </p>
+                            <strong id="nome-analista">
+                                Analista
+                            </strong>
+
+                            <span class="caption">
+                                Analista
+                            </span>
+
+                        </span>
+
+                        <i data-lucide="chevron-down"></i>
+
+                    </button>
+
+                    <div class="profile-panel"
+                         id="painel-perfil"
+                         hidden>
+
+                        <div class="profile-panel-header">
+
+                            <span class="avatar"
+                                  id="avatar-perfil"
+                                  aria-hidden="true">
+                                T
+                            </span>
+
+                            <div>
+
+                                <h3 id="nome-perfil">
+                                    Analista
+                                </h3>
+
+                                <p class="body-small text-secondary">
+                                    Analista de PLD e Fraude
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="profile-email">
+
+                            <i data-lucide="mail"></i>
+
+                            <span class="body-small"
+                                  id="email-perfil">
+                                Não informado
+                            </span>
+
+                        </div>
+
+                        <button type="button"
+                                class="profile-logout"
+                                id="btn-sair-perfil">
+
+                            <i data-lucide="log-out"></i>
+
+                            Sair da conta
+
+                        </button>
+
+                    </div>
 
                 </div>
 
             </div>
 
         </header>
-
-
-        <!-- MENU COMPLETO -->
 
         <nav id="menu-completo"
              class="notification-panel"
@@ -258,9 +336,6 @@
 
         </nav>
 
-
-        <!-- PAINEL DE NOTIFICAÇÕES -->
-
         <section class="notification-panel"
                  id="painel-notificacoes"
                  aria-labelledby="titulo-notificacoes"
@@ -289,15 +364,9 @@
 
         </section>
 
-
-        <!-- CONTEÚDO PRINCIPAL -->
-
         <main class="main-content"
               id="conteudo-principal"
               tabindex="-1">
-
-
-            <!-- TELA 1: DASHBOARD -->
 
             <section id="page-dashboard"
                      class="page">
@@ -317,13 +386,10 @@
 
                 </div>
 
-
-                <!-- BOAS-VINDAS -->
-
                 <section class="welcome-card section">
 
                     <h2>
-                        Olá, <span id="saudacao-nome">Thayna</span>!
+                        Olá, <span id="saudacao-nome">Analista</span>!
                     </h2>
 
                     <p>
@@ -348,9 +414,6 @@
 
                 </section>
 
-
-                <!-- RESUMO GERAL -->
-
                 <section class="section">
 
                     <div class="section-header">
@@ -372,7 +435,7 @@
 
                             <strong class="indicator-value"
                                     id="total-concluidas">
-                                24
+                                0
                             </strong>
 
                             <p class="indicator-context">
@@ -392,11 +455,11 @@
 
                             <strong class="indicator-value"
                                     id="total-em-analise">
-                                8
+                                0
                             </strong>
 
                             <p class="indicator-context">
-                                Investigações em andamento
+                                Investigações em aberto
                             </p>
 
                         </article>
@@ -412,7 +475,7 @@
 
                             <strong class="indicator-value"
                                     id="total-contas-suspeitas">
-                                12
+                                0
                             </strong>
 
                             <p class="indicator-context">
@@ -430,13 +493,13 @@
                                 Saldo bloqueado
                             </span>
 
-                            <strong class="indicator-value"
+                            <strong class="indicator-value amount"
                                     id="total-bloqueado">
-                                R$ 40.400,00
+                                Não informado
                             </strong>
 
                             <p class="indicator-context">
-                                Indisponível para saída
+                                Valores indisponíveis para saída
                             </p>
 
                         </article>
@@ -444,9 +507,6 @@
                     </div>
 
                 </section>
-
-
-                <!-- INDICADORES DE TRANSAÇÕES -->
 
                 <section class="section">
 
@@ -460,18 +520,28 @@
 
                         <article class="card indicator-card">
 
+                            <i data-lucide="arrow-left-right"
+                               aria-hidden="true"></i>
+
                             <span class="indicator-label">
                                 Total de transações
                             </span>
 
                             <strong class="indicator-value"
                                     id="total-transacoes">
-                                1.280
+                                0
                             </strong>
+
+                            <p class="indicator-context">
+                                Movimentações registradas
+                            </p>
 
                         </article>
 
                         <article class="card indicator-card">
+
+                            <i data-lucide="triangle-alert"
+                               aria-hidden="true"></i>
 
                             <span class="indicator-label">
                                 Transações suspeitas
@@ -479,25 +549,39 @@
 
                             <strong class="indicator-value"
                                     id="total-suspeitas">
-                                52
+                                0
                             </strong>
+
+                            <p class="indicator-context">
+                                Movimentações sinalizadas
+                            </p>
 
                         </article>
 
                         <article class="card indicator-card">
+
+                            <i data-lucide="wallet"
+                               aria-hidden="true"></i>
 
                             <span class="indicator-label">
                                 Valor suspeito
                             </span>
 
-                            <strong class="indicator-value"
+                            <strong class="indicator-value amount"
                                     id="valor-suspeito">
-                                R$ 40.400,00
+                                R$ 0,00
                             </strong>
+
+                            <p class="indicator-context">
+                                Total de valores suspeitos
+                            </p>
 
                         </article>
 
                         <article class="card indicator-card">
+
+                            <i data-lucide="chart-pie"
+                               aria-hidden="true"></i>
 
                             <span class="indicator-label">
                                 Percentual de suspeitas
@@ -505,17 +589,18 @@
 
                             <strong class="indicator-value"
                                     id="percentual-suspeitas">
-                                4,06%
+                                0%
                             </strong>
+
+                            <p class="indicator-context">
+                                Proporção de transações suspeitas
+                            </p>
 
                         </article>
 
                     </div>
 
                 </section>
-
-
-                <!-- CASOS EM ANÁLISE -->
 
                 <section class="section">
 
@@ -526,9 +611,7 @@
                         <button type="button"
                                 class="btn btn-tertiary"
                                 data-page="analises">
-
                             Ver todos
-
                         </button>
 
                     </div>
@@ -537,16 +620,14 @@
 
                         <table class="data-table">
 
-                            <caption class="sr-only">
-                                Resumo dos casos em análise
-                            </caption>
-
                             <thead>
 
                             <tr>
                                 <th scope="col">Conta</th>
-                                <th scope="col">Responsável</th>
-                                <th scope="col">Valor suspeito</th>
+                                <th scope="col">Analista</th>
+                                <th scope="col" class="text-right">
+                                    Valor suspeito
+                                </th>
                                 <th scope="col">Situação</th>
                             </tr>
 
@@ -555,108 +636,9 @@
                             <tbody id="dashboard-casos">
 
                             <tr>
-
-                                <td data-label="Conta">
-
-                                    <button type="button"
-                                            class="btn btn-tertiary"
-                                            data-conta="1">
-                                        CT-001
-                                    </button>
-
+                                <td colspan="4">
+                                    Carregando informações...
                                 </td>
-
-                                <td data-label="Responsável">
-                                    Thayna
-                                </td>
-
-                                <td data-label="Valor suspeito"
-                                    class="amount-medium">
-                                    R$ 30.000,00
-                                </td>
-
-                                <td data-label="Situação">
-
-                                    <span class="status-badge status-warning">
-
-                                        <i data-lucide="clock"></i>
-
-                                        Em análise
-
-                                    </span>
-
-                                </td>
-
-                            </tr>
-
-                            <tr>
-
-                                <td data-label="Conta">
-
-                                    <button type="button"
-                                            class="btn btn-tertiary"
-                                            data-conta="2">
-                                        CT-002
-                                    </button>
-
-                                </td>
-
-                                <td data-label="Responsável">
-                                    Maria Giovanna
-                                </td>
-
-                                <td data-label="Valor suspeito"
-                                    class="amount-medium">
-                                    R$ 6.000,00
-                                </td>
-
-                                <td data-label="Situação">
-
-                                    <span class="status-badge status-warning">
-
-                                        <i data-lucide="clock"></i>
-
-                                        Aberta
-
-                                    </span>
-
-                                </td>
-
-                            </tr>
-
-                            <tr>
-
-                                <td data-label="Conta">
-
-                                    <button type="button"
-                                            class="btn btn-tertiary"
-                                            data-conta="3">
-                                        CT-003
-                                    </button>
-
-                                </td>
-
-                                <td data-label="Responsável">
-                                    Thayna
-                                </td>
-
-                                <td data-label="Valor suspeito"
-                                    class="amount-medium">
-                                    R$ 4.400,00
-                                </td>
-
-                                <td data-label="Situação">
-
-                                    <span class="status-badge status-warning">
-
-                                        <i data-lucide="clock"></i>
-
-                                        Em análise
-
-                                    </span>
-
-                                </td>
-
                             </tr>
 
                             </tbody>
@@ -667,14 +649,7 @@
 
                 </section>
 
-                <p class="body-small text-secondary">
-                    Ambiente de demonstração — dados fictícios.
-                </p>
-
             </section>
-
-
-            <!-- TELA 2: ANÁLISES EM ABERTO -->
 
             <section id="page-analises"
                      class="page"
@@ -695,7 +670,7 @@
 
                 </div>
 
-                <div class="card section">
+                <section class="card section">
 
                     <div class="filter-bar">
 
@@ -708,21 +683,25 @@
                             <input type="search"
                                    id="busca-analises"
                                    class="form-control"
-                                   placeholder="Nome, CPF, CNPJ ou conta">
+                                   placeholder="Nome ou número da conta">
 
                         </div>
 
                         <div class="form-group">
 
                             <label for="filtro-analista">
-                                Responsável
+                                Analista responsável
                             </label>
 
                             <select id="filtro-analista"
                                     class="form-control">
 
                                 <option value="">Todos</option>
-                                <option value="Thayna">Thayna</option>
+
+                                <option value="Thayna">
+                                    Thayna
+                                </option>
+
                                 <option value="Maria Giovanna">
                                     Maria Giovanna
                                 </option>
@@ -741,7 +720,11 @@
                                     class="form-control">
 
                                 <option value="">Todas</option>
-                                <option value="ABERTA">Aberta</option>
+
+                                <option value="ABERTA">
+                                    Aberta
+                                </option>
+
                                 <option value="EM_ANDAMENTO">
                                     Em andamento
                                 </option>
@@ -752,19 +735,18 @@
 
                     </div>
 
-                    <div id="lista-analises"
-                         aria-live="polite">
+                </section>
 
-                        <p>Dados ainda não carregados.</p>
+                <div id="lista-analises"
+                     aria-live="polite">
 
+                    <div class="empty-state">
+                        Dados ainda não carregados.
                     </div>
 
                 </div>
 
             </section>
-
-
-            <!-- TELA 3: CONTAS -->
 
             <section id="page-contas"
                      class="page"
@@ -785,31 +767,34 @@
 
                 </div>
 
-                <div class="card section">
+                <section class="card section">
 
                     <div class="form-group">
 
                         <label for="busca-contas">
-                            Buscar cliente
+                            Buscar conta
                         </label>
 
                         <input type="search"
                                id="busca-contas"
                                class="form-control"
-                               placeholder="Nome, CPF, CNPJ ou conta">
+                               placeholder="Nome, documento ou número da conta">
 
                     </div>
 
-                    <div id="lista-contas"
-                         aria-live="polite">
+                </section>
 
-                        <p>Dados ainda não carregados.</p>
+                <div id="lista-contas"
+                     aria-live="polite">
 
+                    <div class="empty-state">
+                        Dados ainda não carregados.
                     </div>
 
                 </div>
 
-                <div id="detalhes-conta" hidden>
+                <div id="detalhes-conta"
+                     hidden>
 
                     <div class="section-header">
 
@@ -819,6 +804,8 @@
                                 class="btn btn-secondary"
                                 id="voltar-contas">
 
+                            <i data-lucide="arrow-left"></i>
+
                             Voltar
 
                         </button>
@@ -827,20 +814,28 @@
 
                     <section class="card section">
 
-                        <h3>Dados cadastrais</h3>
+                        <div class="section-header">
 
-                        <div id="dados-cadastrais"
-                             class="form-grid">
+                            <h2>Dados cadastrais</h2>
+
+                        </div>
+
+                        <div class="form-grid"
+                             id="dados-cadastrais">
                         </div>
 
                     </section>
 
                     <section class="card section">
 
-                        <h3>Dados comerciais</h3>
+                        <div class="section-header">
 
-                        <div id="dados-comerciais"
-                             class="form-grid">
+                            <h2>Dados comerciais</h2>
+
+                        </div>
+
+                        <div class="form-grid"
+                             id="dados-comerciais">
                         </div>
 
                     </section>
@@ -861,7 +856,7 @@
                                     Saldo total
                                 </span>
 
-                                <strong class="indicator-value"
+                                <strong class="indicator-value amount"
                                         id="saldo-total">
                                     —
                                 </strong>
@@ -874,7 +869,7 @@
                                     Saldo bloqueado
                                 </span>
 
-                                <strong class="indicator-value"
+                                <strong class="indicator-value amount"
                                         id="saldo-bloqueado">
                                     —
                                 </strong>
@@ -887,7 +882,7 @@
                                     Disponível para saída
                                 </span>
 
-                                <strong class="indicator-value"
+                                <strong class="indicator-value amount"
                                         id="saldo-disponivel">
                                     —
                                 </strong>
@@ -918,8 +913,7 @@
 
                         </div>
 
-                        <div id="movimentacoes-conta"
-                             aria-live="polite">
+                        <div id="movimentacoes-conta">
                         </div>
 
                     </section>
@@ -927,9 +921,6 @@
                 </div>
 
             </section>
-
-
-            <!-- TELA 4: TRANSAÇÕES -->
 
             <section id="page-transacoes"
                      class="page"
@@ -963,7 +954,7 @@
                             <input type="search"
                                    id="busca-transacoes"
                                    class="form-control"
-                                   placeholder="Identificador">
+                                   placeholder="Identificador ou conta">
 
                         </div>
 
@@ -994,16 +985,25 @@
                         <div class="form-group">
 
                             <label for="filtro-transacao">
-                                Status atual
+                                Status
                             </label>
 
                             <select id="filtro-transacao"
                                     class="form-control">
 
                                 <option value="">Todos</option>
-                                <option value="LIBERADA">Liberada</option>
-                                <option value="BLOQUEADA">Bloqueada</option>
-                                <option value="EM_ANALISE">Em análise</option>
+
+                                <option value="LIBERADA">
+                                    Liberada
+                                </option>
+
+                                <option value="BLOQUEADA">
+                                    Bloqueada
+                                </option>
+
+                                <option value="EM_ANALISE">
+                                    Em análise
+                                </option>
 
                             </select>
 
@@ -1011,19 +1011,23 @@
 
                     </div>
 
+                </section>
+
+                <section class="section">
+
                     <div class="section-header">
 
                         <p id="total-selecionadas"
                            aria-live="polite">
-
                             0 transações selecionadas
-
                         </p>
 
                         <button type="button"
                                 class="btn btn-primary"
                                 id="btn-relatorio-selecionadas"
                                 disabled>
+
+                            <i data-lucide="file-plus"></i>
 
                             Criar relatório
 
@@ -1034,16 +1038,15 @@
                     <div id="lista-transacoes"
                          aria-live="polite">
 
-                        <p>Dados ainda não carregados.</p>
+                        <div class="empty-state">
+                            Dados ainda não carregados.
+                        </div>
 
                     </div>
 
                 </section>
 
             </section>
-
-
-            <!-- TELA 5: RELATÓRIOS -->
 
             <section id="page-relatorios"
                      class="page"
@@ -1066,33 +1069,48 @@
 
                 <section class="card section">
 
-                    <h2>Novo relatório</h2>
+                    <div class="section-header">
+
+                        <h2>Novo relatório</h2>
+
+                    </div>
 
                     <form id="form-relatorio">
 
-                        <div class="form-group">
+                        <div class="form-grid">
 
-                            <label for="titulo-relatorio">
-                                Título do relatório
-                            </label>
+                            <div class="form-group">
 
-                            <input type="text"
-                                   id="titulo-relatorio"
-                                   class="form-control"
-                                   required>
+                                <label for="titulo-relatorio">
+                                    Título do relatório
+                                </label>
 
-                        </div>
+                                <input type="text"
+                                       id="titulo-relatorio"
+                                       class="form-control"
+                                       placeholder="Informe o título"
+                                       maxlength="150"
+                                       required>
 
-                        <div class="form-group">
+                            </div>
 
-                            <label for="conta-relatorio">
-                                Identificador da conta
-                            </label>
+                            <div class="form-group">
 
-                            <input type="text"
-                                   id="conta-relatorio"
-                                   class="form-control"
-                                   required>
+                                <label for="conta-relatorio">
+                                    Conta do cliente
+                                </label>
+
+                                <select id="conta-relatorio"
+                                        class="form-control"
+                                        required>
+
+                                    <option value="">
+                                        Selecione uma conta
+                                    </option>
+
+                                </select>
+
+                            </div>
 
                         </div>
 
@@ -1105,6 +1123,7 @@
                             <input type="text"
                                    id="transacoes-relatorio"
                                    class="form-control"
+                                   placeholder="Nenhuma transação selecionada"
                                    readonly>
 
                         </div>
@@ -1117,22 +1136,28 @@
 
                             <textarea id="parecer-relatorio"
                                       class="form-control"
-                                      placeholder="Descreva os indícios e o resultado da análise."
+                                      rows="6"
+                                      maxlength="2000"
+                                      placeholder="Descreva os indícios identificados e sua análise."
                                       required></textarea>
 
                         </div>
 
-                        <div class="button-group form-actions">
+                        <div class="form-actions">
 
                             <button type="button"
                                     class="btn btn-cancel"
                                     id="btn-cancelar-relatorio">
+
                                 Cancelar
+
                             </button>
 
                             <button type="submit"
                                     class="btn btn-primary"
                                     id="btn-salvar-relatorio">
+
+                                <i data-lucide="save"></i>
 
                                 Salvar relatório
 
@@ -1155,16 +1180,15 @@
                     <div id="lista-relatorios"
                          aria-live="polite">
 
-                        <p>Dados ainda não carregados.</p>
+                        <div class="empty-state">
+                            Dados ainda não carregados.
+                        </div>
 
                     </div>
 
                 </section>
 
             </section>
-
-
-            <!-- TELA 6: HISTÓRICO -->
 
             <section id="page-historico"
                      class="page"
@@ -1184,154 +1208,155 @@
 
                 </div>
 
-                <div class="table-container">
+                <section class="section">
 
-                    <table class="data-table">
+                    <div class="section-header">
 
-                        <caption class="sr-only">
-                            Histórico das investigações
-                        </caption>
-
-                        <thead>
-
-                        <tr>
-                            <th scope="col">ID do cliente</th>
-                            <th scope="col">Transação</th>
-                            <th scope="col">Início da análise</th>
-                            <th scope="col">Responsável</th>
-                            <th scope="col">Situação</th>
-                        </tr>
-
-                        </thead>
-
-                        <tbody id="lista-historico">
-
-                        <tr>
-
-                            <td colspan="5">
-                                Dados ainda não carregados.
-                            </td>
-
-                        </tr>
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </section>
-
-
-            <!-- TELA 7: ASSISTENTE -->
-
-            <section id="page-assistente"
-                     class="page"
-                     hidden>
-
-                <div class="page-header">
-
-                    <div>
-
-                        <h1>Assistente virtual</h1>
-
-                        <p class="text-secondary">
-                            Apoio à análise de riscos e investigações.
-                        </p>
+                        <h2>Histórico das investigações</h2>
 
                     </div>
 
-                </div>
+                    <div class="table-container">
 
-                <section class="welcome-card section">
+                        <table class="data-table">
 
-                    <h2>Como posso ajudar?</h2>
+                            <thead>
 
-                    <p>
-                        Consulte informações e obtenha apoio
-                        durante suas investigações.
-                    </p>
+                            <tr>
+
+                                <th scope="col">
+                                    ID do cliente
+                                </th>
+
+                                <th scope="col">
+                                    Transação
+                                </th>
+
+                                <th scope="col">
+                                    Início da análise
+                                </th>
+
+                                <th scope="col">
+                                    Responsável
+                                </th>
+
+                                <th scope="col">
+                                    Situação
+                                </th>
+
+                            </tr>
+
+                            </thead>
+
+                            <tbody id="lista-historico">
+
+                            <tr>
+                                <td colspan="5">
+                                    Dados ainda não carregados.
+                                </td>
+                            </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
 
                 </section>
 
-                <section class="card">
+            </section>
 
-                    <div class="chat-messages"
-                         id="chat-mensagens"
-                         role="log"
-                         aria-live="polite">
+            <section id="page-assistente" class="page" hidden>
 
-                        <div class="chat-message assistant">
-
-                            Olá! Sou a assistente do SentinelaBank.
-                            Como posso ajudar na sua análise?
-
-                        </div>
-
+                <div class="page-header">
+                    <div>
+                        <h1>Assistente Sentinela</h1>
+                        <p class="text-secondary">
+                            Sua parceira de investigação de PLD e Fraude.
+                        </p>
                     </div>
+                </div>
+
+                <div class="assistente-apresentacao">
+
+                    <img src="assistente.png"
+                         class="assistente-mascote"
+                         alt="Sentinela">
+
+                    <div class="assistente-texto">
+                        <h2>Oi! Sou a Sentinela, sua parceira de investigação! 🔎</h2>
+                        <p>
+                            Estou aqui para ajudar você a identificar transações
+                            suspeitas, analisar contas e elaborar pareceres.
+                            Vamos investigar juntos?
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="card assistente-chat">
+
+                    <div id="chat-mensagens"
+                         class="chat-messages"
+                         role="log"
+                         aria-live="polite"></div>
 
                     <p id="chat-digitando"
                        class="body-small"
                        role="status"
                        hidden>
-
-                        Digitando…
-
+                        Sentinela está digitando...
                     </p>
 
-                    <form id="form-chat"
-                          class="chat-input">
+                    <form id="form-chat" class="chat-input">
 
-                        <label for="chat-pergunta"
-                               class="sr-only">
-
+                        <label for="chat-pergunta" class="sr-only">
                             Sua pergunta
-
                         </label>
 
                         <input type="text"
                                id="chat-pergunta"
                                class="form-control"
-                               placeholder="Digite sua pergunta"
+                               placeholder="O que vamos investigar hoje?"
                                required>
 
-                        <button type="submit"
-                                class="btn btn-primary">
-
+                        <button type="submit" class="btn btn-primary">
                             <i data-lucide="send"></i>
-
                             Enviar
-
                         </button>
 
                     </form>
 
                     <div class="chat-suggestions">
 
-                        <button type="button"
-                                class="chip">
-
-                            Quais contas precisam de análise?
-
+                        <button type="button" class="chip">
+                            <i data-lucide="search"></i>
+                            Quais transações são suspeitas?
                         </button>
 
-                        <button type="button"
-                                class="chip">
-
-                            Quais são os indícios de fraude?
-
+                        <button type="button" class="chip">
+                            <i data-lucide="chart-no-axes-combined"></i>
+                            Quais padrões de fraude devo investigar?
                         </button>
 
-                        <button type="button"
-                                class="chip">
+                        <button type="button" class="chip">
+                            <i data-lucide="shield-alert"></i>
+                            Quais investigações estão em aberto?
+                        </button>
 
-                            Como elaborar um parecer?
-
+                        <button type="button" class="chip">
+                            <i data-lucide="file-text"></i>
+                            Me ajude a elaborar um parecer.
                         </button>
 
                     </div>
 
-                </section>
+                    <p class="caption assistente-aviso">
+                        A Sentinela auxilia nas investigações.
+                        A decisão final é sempre do analista.
+                    </p>
+
+                </div>
 
             </section>
 
@@ -1339,71 +1364,66 @@
 
     </div>
 
+    <nav class="bottom-nav"
+         aria-label="Navegação móvel">
+
+        <a href="#dashboard"
+           class="nav-item active"
+           data-page="dashboard"
+           aria-current="page">
+
+            <i data-lucide="layout-dashboard"></i>
+
+            <span>Início</span>
+
+        </a>
+
+        <a href="#analises"
+           class="nav-item"
+           data-page="analises">
+
+            <i data-lucide="shield-alert"></i>
+
+            <span>Análises</span>
+
+        </a>
+
+        <a href="#contas"
+           class="nav-item"
+           data-page="contas">
+
+            <i data-lucide="users"></i>
+
+            <span>Contas</span>
+
+        </a>
+
+        <a href="#relatorios"
+           class="nav-item"
+           data-page="relatorios">
+
+            <i data-lucide="file-text"></i>
+
+            <span>Relatórios</span>
+
+        </a>
+
+        <button type="button"
+                class="nav-item"
+                id="btn-mais"
+                aria-label="Mais opções"
+                aria-expanded="false"
+                aria-controls="menu-completo">
+
+            <i data-lucide="ellipsis"></i>
+
+            <span>Mais</span>
+
+        </button>
+
+    </nav>
+
 </div>
-
-
-<!-- NAVEGAÇÃO MOBILE -->
-
-<nav class="bottom-nav"
-     aria-label="Menu para celular">
-
-    <a href="#dashboard"
-       class="nav-item active"
-       data-page="dashboard"
-       aria-current="page">
-
-        <i data-lucide="layout-dashboard"></i>
-
-        Início
-
-    </a>
-
-    <a href="#analises"
-       class="nav-item"
-       data-page="analises">
-
-        <i data-lucide="shield-alert"></i>
-
-        Análises
-
-    </a>
-
-    <a href="#contas"
-       class="nav-item"
-       data-page="contas">
-
-        <i data-lucide="users"></i>
-
-        Contas
-
-    </a>
-
-    <a href="#relatorios"
-       class="nav-item"
-       data-page="relatorios">
-
-        <i data-lucide="file-text"></i>
-
-        Relatórios
-
-    </a>
-
-    <button type="button"
-            class="nav-item"
-            id="btn-mais"
-            aria-expanded="false"
-            aria-controls="menu-completo">
-
-        <i data-lucide="ellipsis"></i>
-
-        Mais
-
-    </button>
-
-</nav>
-
-
-<!-- MODAL DE DETALHES DA TRANSAÇÃO -->
 
 <div class="modal-overlay"
      id="modal-transacao"
@@ -1437,7 +1457,7 @@
         <div class="modal-footer">
 
             <button type="button"
-                    class="btn btn-cancel"
+                    class="btn btn-secondary"
                     data-close-modal="modal-transacao">
 
                 Fechar
@@ -1449,9 +1469,6 @@
     </section>
 
 </div>
-
-
-<!-- MODAL DE CONFIRMAÇÃO -->
 
 <div class="modal-overlay"
      id="modal-confirmacao"
@@ -1469,10 +1486,21 @@
                 Confirmar ação
             </h2>
 
+            <button type="button"
+                    class="icon-button"
+                    data-close-modal="modal-confirmacao"
+                    aria-label="Fechar confirmação">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
         </div>
 
         <p id="texto-confirmacao">
+
             Confirme para continuar.
+
         </p>
 
         <div class="form-group"
@@ -1480,11 +1508,16 @@
              hidden>
 
             <label for="parecer-confirmacao">
+
                 Parecer do analista
+
             </label>
 
             <textarea id="parecer-confirmacao"
-                      class="form-control"></textarea>
+                      class="form-control"
+                      rows="5"
+                      maxlength="2000"
+                      placeholder="Informe o parecer da investigação"></textarea>
 
         </div>
 
@@ -1513,31 +1546,20 @@
 
 </div>
 
-
-<!-- MENSAGENS TEMPORÁRIAS -->
-
 <div class="toast-container"
      id="toast-container"
      aria-live="polite">
 </div>
 
-
-<!-- BIBLIOTECA DE ÍCONES -->
-
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
 
-<!-- INTEGRAÇÃO E FUNCIONALIDADES -->
-
 <script src="api.js"></script>
+
 <script src="script.js"></script>
 
 <script>
     if (window.lucide) {
-        lucide.createIcons({
-            attrs: {
-                "aria-hidden": "true"
-            }
-        });
+        lucide.createIcons();
     }
 </script>
 

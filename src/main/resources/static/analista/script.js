@@ -1,16 +1,34 @@
-/* =========================================
-   SENTINELABANK - PORTAL DO ANALISTA
-   FUNCIONALIDADES DO FRONT-END
-   ========================================= */
+const $ = id => {
+    const elemento = document.getElementById(id);
 
+    if (!elemento) {
+        throw new Error(`Elemento HTML não encontrado: ${id}`);
+    }
 
-/* 1. FUNÇÕES AUXILIARES */
+    return elemento;
+};
 
-const $ = (id) => document.getElementById(id);
+const $$ = selector => document.querySelectorAll(selector);
 
-const $$ = (selector) => document.querySelectorAll(selector);
+const modoDemonstracao = location.port === "5500";
+
+const contas = [];
+const transacoes = [];
+const alertas = [];
+const investigacoes = [];
+const relatorios = [];
+const selecionadas = new Set();
+
+let contaAtual = null;
+let modalAtual = null;
+let focoAnterior = null;
+let acaoConfirmacao = null;
 
 function formatarMoeda(valor) {
+    if (valor == null || !Number.isFinite(Number(valor))) {
+        return "Não informado";
+    }
+
     return new Intl.NumberFormat("pt-BR", {
         style: "currency",
         currency: "BRL"
@@ -18,6 +36,10 @@ function formatarMoeda(valor) {
 }
 
 function formatarData(data) {
+    if (!data || !Number.isFinite(new Date(data).getTime())) {
+        return "Não informado";
+    }
+
     return new Intl.DateTimeFormat("pt-BR", {
         dateStyle: "short",
         timeStyle: "short"
@@ -50,203 +72,6 @@ function atualizarIcones() {
     }
 }
 
-
-/* 2. DADOS FICTÍCIOS PARA DEMONSTRAÇÃO */
-
-// Estes dados serão substituídos pela API Java.
-
-const contas = [
-    {
-        id: 1,
-        numero: "CT-001",
-        nome: "Cliente Demonstração 01",
-        documento: "CPF DEMO 001",
-        telefone: "Não informado",
-        email: "cliente01@example.com",
-        endereco: "São Paulo - SP",
-        nomeMae: "Não informado",
-        socio: "Não se aplica",
-        cpfSocio: "Não se aplica",
-        site: "Não informado",
-        categoriaPrincipal: "Comércio",
-        categoriaSecundaria: "Varejo",
-        identificacaoFatura: "CLIENTE01",
-        saldo: 40400,
-        bloqueado: true,
-        responsavel: "Thayna",
-        situacao: "EM_ANDAMENTO",
-        valorSuspeito: 30000,
-        inicioAnalise: "2026-12-05T14:20:00"
-    },
-    {
-        id: 2,
-        numero: "CT-002",
-        nome: "Cliente Demonstração 02",
-        documento: "CNPJ DEMO 002",
-        telefone: "Não informado",
-        email: "cliente02@example.com",
-        endereco: "São Paulo - SP",
-        nomeMae: "Não se aplica",
-        socio: "Não informado",
-        cpfSocio: "Não informado",
-        site: "Não informado",
-        categoriaPrincipal: "Serviços",
-        categoriaSecundaria: "Consultoria",
-        identificacaoFatura: "CLIENTE02",
-        saldo: 6000,
-        bloqueado: true,
-        responsavel: "Maria Giovanna",
-        situacao: "ABERTA",
-        valorSuspeito: 6000,
-        inicioAnalise: "2026-12-06T09:30:00"
-    },
-    {
-        id: 3,
-        numero: "CT-003",
-        nome: "Cliente Demonstração 03",
-        documento: "CPF DEMO 003",
-        telefone: "Não informado",
-        email: "cliente03@example.com",
-        endereco: "São Paulo - SP",
-        nomeMae: "Não informado",
-        socio: "Não se aplica",
-        cpfSocio: "Não se aplica",
-        site: "Não informado",
-        categoriaPrincipal: "Comércio",
-        categoriaSecundaria: "Alimentação",
-        identificacaoFatura: "CLIENTE03",
-        saldo: 4400,
-        bloqueado: true,
-        responsavel: "Thayna",
-        situacao: "EM_ANDAMENTO",
-        valorSuspeito: 4400,
-        inicioAnalise: "2026-12-07T11:00:00"
-    }
-];
-
-const transacoes = [
-    {
-        id: 1,
-        identificador: "TX001",
-        contaId: 1,
-        valor: 900,
-        tipo: "ENTRADA",
-        remetente: "Pagador demonstração",
-        destinatario: "Cliente Demonstração 01",
-        dataHora: "2026-12-05T09:00:00",
-        formaPagamento: "PIX",
-        classificacao: "SEM_INDICIO",
-        status: "LIBERADA",
-        score: 0.10
-    },
-    {
-        id: 2,
-        identificador: "TX002",
-        contaId: 1,
-        valor: 500,
-        tipo: "SAIDA",
-        remetente: "Cliente Demonstração 01",
-        destinatario: "Fornecedor demonstração",
-        dataHora: "2026-12-05T10:30:00",
-        formaPagamento: "DEBITO",
-        classificacao: "SEM_INDICIO",
-        status: "LIBERADA",
-        score: 0.10
-    },
-    {
-        id: 3,
-        identificador: "TX003",
-        contaId: 1,
-        valor: 30000,
-        tipo: "ENTRADA",
-        remetente: "Pagador demonstração",
-        destinatario: "Cliente Demonstração 01",
-        dataHora: "2026-12-05T14:20:00",
-        formaPagamento: "CREDITO",
-        classificacao: "SUSPEITA",
-        status: "EM_ANALISE",
-        score: 0.90
-    },
-    {
-        id: 4,
-        identificador: "TX004",
-        contaId: 1,
-        valor: 10000,
-        tipo: "ENTRADA",
-        remetente: "Pagador demonstração",
-        destinatario: "Cliente Demonstração 01",
-        dataHora: "2026-12-05T16:40:00",
-        formaPagamento: "PIX",
-        classificacao: "SEM_INDICIO",
-        status: "LIBERADA",
-        score: 0.10
-    },
-    {
-        id: 5,
-        identificador: "TX005",
-        contaId: 2,
-        valor: 6000,
-        tipo: "ENTRADA",
-        remetente: "Pagador demonstração",
-        destinatario: "Cliente Demonstração 02",
-        dataHora: "2026-12-06T09:30:00",
-        formaPagamento: "PIX",
-        classificacao: "SUSPEITA",
-        status: "EM_ANALISE",
-        score: 0.90
-    },
-    {
-        id: 6,
-        identificador: "TX006",
-        contaId: 3,
-        valor: 4400,
-        tipo: "ENTRADA",
-        remetente: "Pagador demonstração",
-        destinatario: "Cliente Demonstração 03",
-        dataHora: "2026-12-07T11:00:00",
-        formaPagamento: "CREDITO",
-        classificacao: "SUSPEITA",
-        status: "EM_ANALISE",
-        score: 0.85
-    }
-];
-
-const alertas = [
-    {
-        id: 1,
-        transacaoId: 3,
-        mensagem: "Transação suspeita identificada: TX003",
-        dataHora: "2026-12-05T14:20:00",
-        visualizado: false
-    },
-    {
-        id: 2,
-        transacaoId: 5,
-        mensagem: "Transação suspeita identificada: TX005",
-        dataHora: "2026-12-06T09:30:00",
-        visualizado: false
-    },
-    {
-        id: 3,
-        transacaoId: 6,
-        mensagem: "Transação suspeita identificada: TX006",
-        dataHora: "2026-12-07T11:00:00",
-        visualizado: false
-    }
-];
-
-const relatorios = [];
-
-const selecionadas = new Set();
-
-let contaAtual = null;
-let acaoConfirmacao = null;
-let modalAtual = null;
-let focoAnterior = null;
-
-
-/* 3. BADGES DE STATUS */
-
 const statusConfig = {
     SEM_INDICIO: ["Sem indício", "success", "circle-check"],
     LIBERADA: ["Liberada", "success", "circle-check"],
@@ -261,7 +86,6 @@ const statusConfig = {
 };
 
 function criarBadge(status) {
-
     const config = statusConfig[status]
         || ["Não informado", "info", "info"];
 
@@ -282,15 +106,218 @@ function formaPagamento(valor) {
 }
 
 function valorTransacao(transacao) {
-    const sinal = transacao.tipo === "SAIDA" ? "− " : "+ ";
+    const sinal = transacao.tipo === "SAIDA"
+        ? "− "
+        : transacao.tipo === "ENTRADA"
+            ? "+ "
+            : "";
+
     return sinal + formatarMoeda(transacao.valor);
 }
 
+function estadoVazio(mensagem) {
+    return `
+        <div class="empty-state">
+            <i data-lucide="inbox"></i>
+            <p>${escapar(mensagem)}</p>
+        </div>
+    `;
+}
 
-/* 4. NAVEGAÇÃO ENTRE TELAS */
+function estadoCarregando() {
+    return `
+        <div aria-busy="true" aria-label="Carregando">
+            <div class="skeleton skeleton-row"></div>
+            <div class="skeleton skeleton-row"></div>
+            <div class="skeleton skeleton-row"></div>
+        </div>
+    `;
+}
+
+function estadoErro(mensagem) {
+    return `
+        <div class="error-state">
+            <i data-lucide="triangle-alert"></i>
+            <p>${escapar(mensagem)}</p>
+            <button type="button"
+                    class="btn btn-secondary"
+                    data-recarregar>
+                Tentar novamente
+            </button>
+        </div>
+    `;
+}
+
+function campoDetalhe(rotulo, valor) {
+    return `
+        <div class="form-group">
+            <span class="label-medium text-secondary">
+                ${escapar(rotulo)}
+            </span>
+            <strong style="overflow-wrap: anywhere">
+                ${escapar(valor)}
+            </strong>
+        </div>
+    `;
+}
+
+function carregarDemonstracao() {
+    contas.push(
+        {
+            id: 1,
+            numero: "CT-001",
+            nome: "Cliente Demonstração 01",
+            documento: "CPF DEMO 001",
+            email: "cliente01@example.com",
+            endereco: "São Paulo - SP",
+            categoriaPrincipal: "Comércio",
+            categoriaSecundaria: "Varejo",
+            identificacaoFatura: "CLIENTE01",
+            saldo: 40400,
+            bloqueado: true,
+            responsavel: "Thayna",
+            situacao: "EM_ANDAMENTO",
+            valorSuspeito: 30000,
+            inicioAnalise: "2026-12-05T14:20:00"
+        },
+        {
+            id: 2,
+            numero: "CT-002",
+            nome: "Cliente Demonstração 02",
+            documento: "CNPJ DEMO 002",
+            email: "cliente02@example.com",
+            endereco: "São Paulo - SP",
+            categoriaPrincipal: "Serviços",
+            categoriaSecundaria: "Consultoria",
+            identificacaoFatura: "CLIENTE02",
+            saldo: 6000,
+            bloqueado: true,
+            responsavel: "Maria Giovanna",
+            situacao: "ABERTA",
+            valorSuspeito: 6000,
+            inicioAnalise: "2026-12-06T09:30:00"
+        },
+        {
+            id: 3,
+            numero: "CT-003",
+            nome: "Cliente Demonstração 03",
+            documento: "CPF DEMO 003",
+            email: "cliente03@example.com",
+            endereco: "São Paulo - SP",
+            categoriaPrincipal: "Comércio",
+            categoriaSecundaria: "Alimentação",
+            identificacaoFatura: "CLIENTE03",
+            saldo: 4400,
+            bloqueado: true,
+            responsavel: "Thayna",
+            situacao: "EM_ANDAMENTO",
+            valorSuspeito: 4400,
+            inicioAnalise: "2026-12-07T11:00:00"
+        }
+    );
+
+    transacoes.push(
+        {
+            id: 1,
+            identificador: "TX001",
+            contaId: 1,
+            valor: 900,
+            tipo: "ENTRADA",
+            remetente: "Pagador demonstração",
+            destinatario: contas[0].nome,
+            dataHora: "2026-12-05T09:00:00",
+            formaPagamento: "PIX",
+            classificacao: "SEM_INDICIO",
+            status: "LIBERADA",
+            score: 0.10
+        },
+        {
+            id: 2,
+            identificador: "TX002",
+            contaId: 1,
+            valor: 500,
+            tipo: "SAIDA",
+            remetente: contas[0].nome,
+            destinatario: "Fornecedor demonstração",
+            dataHora: "2026-12-05T10:30:00",
+            formaPagamento: "DEBITO",
+            classificacao: "SEM_INDICIO",
+            status: "LIBERADA",
+            score: 0.10
+        },
+        {
+            id: 3,
+            identificador: "TX003",
+            contaId: 1,
+            valor: 30000,
+            tipo: "ENTRADA",
+            remetente: "Pagador demonstração",
+            destinatario: contas[0].nome,
+            dataHora: "2026-12-05T14:20:00",
+            formaPagamento: "CREDITO",
+            classificacao: "SUSPEITA",
+            status: "EM_ANALISE",
+            score: 0.90
+        },
+        {
+            id: 4,
+            identificador: "TX004",
+            contaId: 1,
+            valor: 10000,
+            tipo: "ENTRADA",
+            remetente: "Pagador demonstração",
+            destinatario: contas[0].nome,
+            dataHora: "2026-12-05T16:40:00",
+            formaPagamento: "PIX",
+            classificacao: "SEM_INDICIO",
+            status: "LIBERADA",
+            score: 0.10
+        },
+        {
+            id: 5,
+            identificador: "TX005",
+            contaId: 2,
+            valor: 6000,
+            tipo: "ENTRADA",
+            remetente: "Pagador demonstração",
+            destinatario: contas[1].nome,
+            dataHora: "2026-12-06T09:30:00",
+            formaPagamento: "PIX",
+            classificacao: "SUSPEITA",
+            status: "EM_ANALISE",
+            score: 0.90
+        },
+        {
+            id: 6,
+            identificador: "TX006",
+            contaId: 3,
+            valor: 4400,
+            tipo: "ENTRADA",
+            remetente: "Pagador demonstração",
+            destinatario: contas[2].nome,
+            dataHora: "2026-12-07T11:00:00",
+            formaPagamento: "CREDITO",
+            classificacao: "SUSPEITA",
+            status: "EM_ANALISE",
+            score: 0.85
+        }
+    );
+
+    transacoes
+        .filter(t => t.classificacao === "SUSPEITA")
+        .forEach((t, i) => {
+            alertas.push({
+                id: i + 1,
+                transacaoId: t.id,
+                mensagem: "Transação suspeita identificada: "
+                    + t.identificador,
+                dataHora: t.dataHora,
+                visualizado: false
+            });
+        });
+}
 
 function navegar(pagina, alterarHash = true) {
-
     const destino = $("page-" + pagina);
 
     if (!destino) return;
@@ -300,7 +327,6 @@ function navegar(pagina, alterarHash = true) {
     });
 
     $$(".nav-item[data-page]").forEach(item => {
-
         const ativo = item.dataset.page === pagina;
 
         item.classList.toggle("active", ativo);
@@ -321,8 +347,8 @@ function navegar(pagina, alterarHash = true) {
     const titulo = destino.querySelector("h1");
 
     if (titulo) {
-        document.title = titulo.textContent.trim()
-            + " | SentinelaBank";
+        document.title =
+            titulo.textContent.trim() + " | SentinelaBank";
     }
 
     $("conteudo-principal").focus({
@@ -335,7 +361,6 @@ function navegar(pagina, alterarHash = true) {
 }
 
 function fecharPaineis() {
-
     $("menu-completo").hidden = true;
     $("painel-notificacoes").hidden = true;
 
@@ -345,7 +370,6 @@ function fecharPaineis() {
 }
 
 function alternarMenu() {
-
     const abrir = $("menu-completo").hidden;
 
     fecharPaineis();
@@ -357,7 +381,6 @@ function alternarMenu() {
 }
 
 $("btn-menu").addEventListener("click", () => {
-
     if (
         window.matchMedia(
             "(width >= 64em) and (width < 80em) and (height > 31.25em)"
@@ -382,42 +405,192 @@ $("btn-mais").addEventListener("click", alternarMenu);
 window.addEventListener("popstate", () => {
     navegar(location.hash.slice(1) || "dashboard", false);
 });
+async function carregarDados() {
+    if (modoDemonstracao) {
+        carregarDemonstracao();
+        return;
+    }
 
+    if (!API.estaAutenticado()) {
+        window.location.replace("login.html");
+        return;
+    }
 
-/* 5. DASHBOARD */
+    const [
+        dadosContas,
+        dadosTransacoes,
+        dadosAlertas,
+        dadosInvestigacoes
+    ] = await Promise.all([
+        API.listarContas(),
+        API.listarTransacoes(),
+        API.listarAlertas(),
+        API.listarInvestigacoes()
+    ]);
+
+    transacoes.splice(
+        0,
+        transacoes.length,
+        ...dadosTransacoes.map(t => ({
+            id: t.id,
+            identificador: t.identificadorExterno,
+            contaId: t.contaId,
+            valor: Number(t.valor),
+            dataHora: t.dataHora,
+            formaPagamento: t.formaPagamento,
+            classificacao: t.classificacao,
+            status: t.status,
+            score: t.scoreFraude,
+            identificadorCartao: t.identificadorCartao
+        }))
+    );
+
+    investigacoes.splice(
+        0,
+        investigacoes.length,
+        ...dadosInvestigacoes
+    );
+
+    contas.splice(
+        0,
+        contas.length,
+        ...dadosContas.map(c => {
+            const casos = investigacoes.filter(
+                i => i.contaIds.includes(c.id)
+            );
+
+            const caso = casos.find(
+                i => i.status !== "CONCLUIDA"
+            ) || casos[0];
+
+            const suspeitas = transacoes.filter(
+                t => t.contaId === c.id
+                    && t.classificacao === "SUSPEITA"
+            );
+
+            return {
+                id: c.id,
+                numero: c.numero,
+                nome: c.titularNome,
+                estabelecimento: c.nomeEstabelecimento,
+                documento: c.documento,
+                email: c.titularEmail,
+                titularId: c.titularId,
+                ativo: c.ativo,
+                saldo: null,
+                bloqueado: null,
+                suspeita: suspeitas.length > 0,
+                responsavel: caso
+                    ? "Analista " + caso.analistaId
+                    : "Não informado",
+                situacao: caso?.status,
+                investigacaoId: caso?.id,
+                inicioAnalise: caso?.dataAbertura,
+                valorSuspeito: suspeitas.reduce(
+                    (total, t) => total + t.valor,
+                    0
+                )
+            };
+        })
+    );
+
+    alertas.splice(
+        0,
+        alertas.length,
+        ...dadosAlertas.map(a => ({
+            id: a.id,
+            transacaoId: a.transacaoId,
+            mensagem: a.mensagem,
+            dataHora: a.dataCriacao,
+            visualizado: a.visualizado
+        }))
+    );
+
+    relatorios.splice(
+        0,
+        relatorios.length,
+        ...investigacoes
+            .filter(i => i.status === "CONCLUIDA")
+            .map(i => ({
+                id: i.id,
+                titulo: i.titulo,
+                conta: contas
+                    .filter(c => i.contaIds.includes(c.id))
+                    .map(c => c.numero)
+                    .join(", "),
+                parecer: i.parecer,
+                transacoes: transacoes
+                    .filter(t => i.transacaoIds.includes(t.id))
+                    .map(t => t.identificador)
+                    .join(", "),
+                analista: "Analista " + i.analistaId,
+                data: i.dataConclusao
+            }))
+    );
+
+    const nome = sessionStorage.getItem(
+        "sentinela_analista_nome"
+    ) || "Analista";
+
+    $("nome-analista").textContent = nome;
+
+    if ($("saudacao-nome")) {
+        $("saudacao-nome").textContent = nome;
+    }
+}
 
 function renderizarDashboard() {
-
     const suspeitas = transacoes.filter(
         t => t.classificacao === "SUSPEITA"
     );
 
     const abertas = contas.filter(
-        c => c.situacao !== "CONCLUIDA"
+        c => c.situacao
+            && c.situacao !== "CONCLUIDA"
     );
 
-    const concluidas = contas.filter(
-        c => c.situacao === "CONCLUIDA"
+    const concluidas = modoDemonstracao
+        ? contas.filter(c => c.situacao === "CONCLUIDA")
+        : investigacoes.filter(i => i.status === "CONCLUIDA");
+
+    const emAnalise = modoDemonstracao
+        ? abertas
+        : investigacoes.filter(
+            i => i.status === "ABERTA"
+                || i.status === "EM_ANDAMENTO"
+        );
+
+    const contasSuspeitas = new Set(
+        suspeitas.map(t => t.contaId)
     );
 
-    const bloqueadas = contas.filter(c => c.bloqueado);
-
-    const totalBloqueado = bloqueadas.reduce(
-        (total, conta) => total + conta.saldo, 0
-    );
+    const totalBloqueado = contas
+        .filter(c => c.bloqueado === true)
+        .reduce(
+            (total, c) => total + Number(c.saldo),
+            0
+        );
 
     const valorSuspeito = suspeitas.reduce(
-        (total, transacao) => total + transacao.valor, 0
+        (total, t) => total + Number(t.valor),
+        0
     );
 
     $("total-concluidas").textContent = concluidas.length;
-    $("total-em-analise").textContent = abertas.length;
-    $("total-contas-suspeitas").textContent = bloqueadas.length;
-    $("total-bloqueado").textContent = formatarMoeda(totalBloqueado);
+    $("total-em-analise").textContent = emAnalise.length;
+
+    $("total-contas-suspeitas").textContent =
+        contasSuspeitas.size;
+
+    $("total-bloqueado").textContent = modoDemonstracao
+        ? formatarMoeda(totalBloqueado)
+        : "Não informado";
 
     $("total-transacoes").textContent = transacoes.length;
     $("total-suspeitas").textContent = suspeitas.length;
-    $("valor-suspeito").textContent = formatarMoeda(valorSuspeito);
+
+    $("valor-suspeito").textContent =
+        formatarMoeda(valorSuspeito);
 
     const percentual = transacoes.length
         ? suspeitas.length / transacoes.length
@@ -430,99 +603,94 @@ function renderizarDashboard() {
         }).format(percentual);
 
     $("dashboard-casos").innerHTML = abertas.length
-        ? abertas.map(conta => `
+        ? abertas.map(c => `
             <tr>
                 <td data-label="Conta">
                     <button type="button"
                             class="btn btn-tertiary"
-                            data-conta="${conta.id}">
-                        ${escapar(conta.numero)}
+                            data-conta="${c.id}">
+                        ${escapar(c.numero)}
                     </button>
                 </td>
 
                 <td data-label="Responsável">
-                    ${escapar(conta.responsavel)}
+                    ${escapar(c.responsavel)}
                 </td>
 
                 <td data-label="Valor suspeito"
                     class="amount-medium">
-                    ${formatarMoeda(conta.valorSuspeito)}
+                    ${formatarMoeda(c.valorSuspeito)}
                 </td>
 
                 <td data-label="Situação">
-                    ${criarBadge(conta.situacao)}
+                    ${criarBadge(c.situacao)}
                 </td>
             </tr>
         `).join("")
-        : `<tr><td colspan="4">Nenhum caso em aberto.</td></tr>`;
+        : `<tr>
+               <td colspan="4">
+                   Nenhum caso em aberto.
+               </td>
+           </tr>`;
 
     atualizarIcones();
 }
 
-
-/* 6. ESTADO VAZIO */
-
-function estadoVazio(mensagem) {
-
-    return `
-        <div class="empty-state">
-            <i data-lucide="inbox"></i>
-            <p>${escapar(mensagem)}</p>
-        </div>
-    `;
-}
-
-
-/* 7. ANÁLISES EM ABERTO */
-
 function renderizarAnalises() {
+    const busca = normalizar(
+        $("busca-analises").value
+    );
 
-    const busca = normalizar($("busca-analises").value);
     const responsavel = $("filtro-analista").value;
     const situacao = $("filtro-situacao").value;
 
-    const filtradas = contas.filter(conta => {
-
+    const filtradas = contas.filter(c => {
         const texto = normalizar(
-            conta.nome + " " +
-            conta.documento + " " +
-            conta.numero
+            c.nome + " "
+            + c.documento + " "
+            + c.numero
         );
 
-        return conta.situacao !== "CONCLUIDA"
+        return (
+                c.situacao === "ABERTA"
+                || c.situacao === "EM_ANDAMENTO"
+                || (!c.situacao && c.suspeita)
+            )
             && texto.includes(busca)
-            && (!responsavel || conta.responsavel === responsavel)
-            && (!situacao || conta.situacao === situacao);
+            && (!responsavel || c.responsavel === responsavel)
+            && (!situacao || c.situacao === situacao);
     });
 
     $("lista-analises").innerHTML = filtradas.length
         ? `
             <div class="transaction-list">
-                ${filtradas.map(conta => `
+                ${filtradas.map(c => `
                     <article class="transaction-item">
-
                         <div class="transaction-item-header">
-                            <h3>${escapar(conta.nome)}</h3>
-                            ${criarBadge(conta.situacao)}
+                            <h3>${escapar(c.nome)}</h3>
+                            ${criarBadge(
+            c.situacao || "SUSPEITA"
+        )}
                         </div>
 
-                        <p>Conta: ${escapar(conta.numero)}</p>
+                        <p>
+                            Conta: ${escapar(c.numero)}
+                        </p>
 
                         <p>
                             Responsável:
-                            ${escapar(conta.responsavel)}
+                            ${escapar(c.responsavel)}
                         </p>
 
                         <p class="amount-medium">
-                            ${formatarMoeda(conta.valorSuspeito)}
+                            ${formatarMoeda(c.valorSuspeito)}
                         </p>
 
                         <button type="button"
                                 class="btn btn-secondary"
-                                data-conta="${conta.id}">
+                                data-conta="${c.id}">
                             Analisar conta
                         </button>
-
                     </article>
                 `).join("")}
             </div>
@@ -532,50 +700,57 @@ function renderizarAnalises() {
     atualizarIcones();
 }
 
-$("busca-analises").addEventListener("input", renderizarAnalises);
-$("filtro-analista").addEventListener("change", renderizarAnalises);
-$("filtro-situacao").addEventListener("change", renderizarAnalises);
+$("busca-analises").addEventListener(
+    "input",
+    renderizarAnalises
+);
 
+$("filtro-analista").addEventListener(
+    "change",
+    renderizarAnalises
+);
 
-/* 8. LISTA DE CONTAS */
+$("filtro-situacao").addEventListener(
+    "change",
+    renderizarAnalises
+);
 
 function renderizarContas() {
+    const busca = normalizar(
+        $("busca-contas").value
+    );
 
-    const busca = normalizar($("busca-contas").value);
-
-    const filtradas = contas.filter(conta =>
+    const filtradas = contas.filter(c =>
         normalizar(
-            conta.nome + " " +
-            conta.documento + " " +
-            conta.numero
+            c.nome + " "
+            + c.documento + " "
+            + c.numero
         ).includes(busca)
     );
 
     $("lista-contas").innerHTML = filtradas.length
         ? `
             <div class="transaction-list">
-                ${filtradas.map(conta => `
+                ${filtradas.map(c => `
                     <article class="transaction-item">
-
                         <div class="transaction-item-header">
-                            <h3>${escapar(conta.nome)}</h3>
+                            <h3>${escapar(c.nome)}</h3>
 
                             ${criarBadge(
-            conta.bloqueado
+            c.suspeita || c.bloqueado
                 ? "SUSPEITA"
-                : "LIBERADA"
+                : "SEM_INDICIO"
         )}
                         </div>
 
-                        <p>${escapar(conta.numero)}</p>
-                        <p>${escapar(conta.documento)}</p>
+                        <p>${escapar(c.numero)}</p>
+                        <p>${escapar(c.documento)}</p>
 
                         <button type="button"
                                 class="btn btn-secondary"
-                                data-conta="${conta.id}">
+                                data-conta="${c.id}">
                             Ver detalhes
                         </button>
-
                     </article>
                 `).join("")}
             </div>
@@ -585,29 +760,15 @@ function renderizarContas() {
     atualizarIcones();
 }
 
-$("busca-contas").addEventListener("input", renderizarContas);
-
-
-/* 9. DETALHES DO CLIENTE */
-
-function campoDetalhe(rotulo, valor) {
-
-    return `
-        <div class="form-group">
-            <span class="label-medium text-secondary">
-                ${escapar(rotulo)}
-            </span>
-
-            <strong style="overflow-wrap: anywhere">
-                ${escapar(valor)}
-            </strong>
-        </div>
-    `;
-}
+$("busca-contas").addEventListener(
+    "input",
+    renderizarContas
+);
 
 function abrirConta(id) {
-
-    const conta = contas.find(c => c.id === Number(id));
+    const conta = contas.find(
+        c => c.id === Number(id)
+    );
 
     if (!conta) return;
 
@@ -630,28 +791,51 @@ function abrirConta(id) {
     ].join("");
 
     $("dados-comerciais").innerHTML = [
+        campoDetalhe(
+            "Estabelecimento",
+            conta.estabelecimento
+        ),
         campoDetalhe("Site", conta.site),
-        campoDetalhe("Categoria principal", conta.categoriaPrincipal),
-        campoDetalhe("Categoria secundária", conta.categoriaSecundaria),
-        campoDetalhe("Identificação da fatura", conta.identificacaoFatura)
+        campoDetalhe(
+            "Categoria principal",
+            conta.categoriaPrincipal
+        ),
+        campoDetalhe(
+            "Categoria secundária",
+            conta.categoriaSecundaria
+        ),
+        campoDetalhe(
+            "Identificação da fatura",
+            conta.identificacaoFatura
+        )
     ].join("");
 
-    $("saldo-total").textContent = formatarMoeda(conta.saldo);
+    $("saldo-total").textContent =
+        formatarMoeda(conta.saldo);
 
-    $("saldo-bloqueado").textContent = formatarMoeda(
-        conta.bloqueado ? conta.saldo : 0
-    );
+    $("saldo-bloqueado").textContent =
+        modoDemonstracao
+            ? formatarMoeda(
+                conta.bloqueado ? conta.saldo : 0
+            )
+            : "Não informado";
 
-    $("saldo-disponivel").textContent = formatarMoeda(
-        conta.bloqueado ? 0 : conta.saldo
-    );
+    $("saldo-disponivel").textContent =
+        modoDemonstracao
+            ? formatarMoeda(
+                conta.bloqueado ? 0 : conta.saldo
+            )
+            : "Não informado";
 
-    $("status-recebimentos").innerHTML = `
-        <span class="status-badge status-success">
-            <i data-lucide="circle-check"></i>
-            Permitidos
-        </span>
-    `;
+    $("status-recebimentos").innerHTML =
+        modoDemonstracao
+            ? `
+                <span class="status-badge status-success">
+                    <i data-lucide="circle-check"></i>
+                    Permitidos
+                </span>
+            `
+            : criarBadge(null);
 
     const movimentacoes = transacoes.filter(
         t => t.contaId === conta.id
@@ -659,7 +843,6 @@ function abrirConta(id) {
 
     $("movimentacoes-conta").innerHTML = `
         <div class="section-header">
-
             <p>Movimentações financeiras do cliente</p>
 
             <button type="button"
@@ -667,7 +850,6 @@ function abrirConta(id) {
                     data-relatorio-conta="${conta.id}">
                 Criar relatório
             </button>
-
         </div>
 
         ${criarTabelaTransacoes(movimentacoes)}
@@ -681,13 +863,25 @@ function abrirConta(id) {
                 Relatório das selecionadas
             </button>
 
-            ${conta.situacao !== "CONCLUIDA" ? `
-                <button type="button"
-                        class="btn btn-secondary"
-                        data-concluir="${conta.id}">
-                    Concluir investigação
-                </button>
-            ` : ""}
+            ${
+        (
+            modoDemonstracao
+            && conta.situacao !== "CONCLUIDA"
+        )
+        || (
+            !modoDemonstracao
+            && conta.investigacaoId
+            && conta.situacao === "EM_ANDAMENTO"
+        )
+            ? `
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-concluir="${conta.id}">
+                        Concluir investigação
+                    </button>
+                `
+            : ""
+    }
 
         </div>
     `;
@@ -701,79 +895,57 @@ function abrirConta(id) {
 }
 
 $("voltar-contas").addEventListener("click", () => {
-
     $("detalhes-conta").hidden = true;
+
     contaAtual = null;
 
     $("busca-contas").focus();
 });
-
-
-/* 10. TABELA DE TRANSAÇÕES */
-
 function criarTabelaTransacoes(lista) {
-
     if (!lista.length) {
         return estadoVazio("Nenhuma transação encontrada.");
     }
 
     return `
         <div class="table-container">
-
             <table class="data-table">
-
-                <caption class="sr-only">
-                    Movimentações financeiras
-                </caption>
-
                 <thead>
                     <tr>
-                        <th scope="col">Selecionar</th>
-                        <th scope="col">Transação</th>
-                        <th scope="col">Data e hora</th>
-                        <th scope="col">Valor</th>
-                        <th scope="col">Remetente</th>
-                        <th scope="col">Destinatário</th>
-                        <th scope="col">Resultado do modelo</th>
-                        <th scope="col">Status atual</th>
+                        <th>Selecionar</th>
+                        <th>Transação</th>
+                        <th>Data e hora</th>
+                        <th>Remetente</th>
+                        <th>Destinatário</th>
+                        <th>Valor</th>
+                        <th>Modalidade</th>
+                        <th>Resultado do modelo</th>
+                        <th>Status atual</th>
                     </tr>
                 </thead>
 
                 <tbody>
-
                     ${lista.map(t => `
                         <tr>
-
                             <td data-label="Selecionar">
-
-                                <label class="checkbox-wrapper">
-
-                                    <input type="checkbox"
-                                           data-selecionar="${t.id}"
-                                           aria-label="Selecionar ${escapar(t.identificador)}"
-                                           ${selecionadas.has(t.id) ? "checked" : ""}>
-
-                                </label>
-
+                                <input
+                                    type="checkbox"
+                                    data-selecionar-transacao="${t.id}"
+                                    aria-label="Selecionar transação ${escapar(t.identificador)}"
+                                    ${selecionadas.has(t.id) ? "checked" : ""}
+                                >
                             </td>
 
                             <td data-label="Transação">
-
-                                <button type="button"
-                                        class="btn btn-tertiary"
-                                        data-transacao="${t.id}">
+                                <button
+                                    type="button"
+                                    class="btn btn-tertiary"
+                                    data-transacao="${t.id}">
                                     ${escapar(t.identificador)}
                                 </button>
-
                             </td>
 
                             <td data-label="Data e hora">
                                 ${formatarData(t.dataHora)}
-                            </td>
-
-                            <td data-label="Valor"
-                                class="amount-medium text-right">
-                                ${valorTransacao(t)}
                             </td>
 
                             <td data-label="Remetente">
@@ -784,6 +956,15 @@ function criarTabelaTransacoes(lista) {
                                 ${escapar(t.destinatario)}
                             </td>
 
+                            <td data-label="Valor"
+                                class="amount-medium">
+                                ${valorTransacao(t)}
+                            </td>
+
+                            <td data-label="Modalidade">
+                                ${formaPagamento(t.formaPagamento)}
+                            </td>
+
                             <td data-label="Resultado do modelo">
                                 ${criarBadge(t.classificacao)}
                             </td>
@@ -791,33 +972,48 @@ function criarTabelaTransacoes(lista) {
                             <td data-label="Status atual">
                                 ${criarBadge(t.status)}
                             </td>
-
                         </tr>
                     `).join("")}
-
                 </tbody>
-
             </table>
-
         </div>
     `;
 }
 
-
-/* 11. FILTROS DE TRANSAÇÕES */
-
 function renderizarTransacoes() {
+    const busca = normalizar(
+        $("busca-transacoes").value
+    );
 
-    const busca = normalizar($("busca-transacoes").value);
     const inicio = $("data-inicial").value;
     const fim = $("data-final").value;
     const status = $("filtro-transacao").value;
 
+    if (inicio && fim && inicio > fim) {
+        $("lista-transacoes").innerHTML =
+            estadoVazio("A data inicial não pode ser maior que a final.");
+
+        atualizarIcones();
+        return;
+    }
+
     const filtradas = transacoes.filter(t => {
+        const conta = contas.find(
+            c => c.id === t.contaId
+        );
 
-        const data = t.dataHora.slice(0, 10);
+        const texto = normalizar([
+            t.identificador,
+            t.remetente,
+            t.destinatario,
+            conta?.nome,
+            conta?.numero,
+            formaPagamento(t.formaPagamento)
+        ].join(" "));
 
-        return normalizar(t.identificador).includes(busca)
+        const data = String(t.dataHora || "").slice(0, 10);
+
+        return texto.includes(busca)
             && (!inicio || data >= inicio)
             && (!fim || data <= fim)
             && (!status || t.status === status);
@@ -830,87 +1026,21 @@ function renderizarTransacoes() {
     atualizarIcones();
 }
 
-$("busca-transacoes").addEventListener(
-    "input", renderizarTransacoes
-);
-
-["data-inicial", "data-final", "filtro-transacao"]
-    .forEach(id => {
-        $(id).addEventListener("change", renderizarTransacoes);
-    });
-
-
-/* 12. DETALHES DA TRANSAÇÃO */
-
-function abrirTransacao(id) {
-
-    const transacao = transacoes.find(
-        t => t.id === Number(id)
+[
+    "busca-transacoes",
+    "data-inicial",
+    "data-final",
+    "filtro-transacao"
+].forEach(id => {
+    $(id).addEventListener(
+        id === "busca-transacoes" ? "input" : "change",
+        renderizarTransacoes
     );
-
-    if (!transacao) return;
-
-    $("detalhes-transacao").innerHTML = `
-        <div class="form-grid">
-
-            ${campoDetalhe("Identificador", transacao.identificador)}
-
-            ${campoDetalhe("Valor", valorTransacao(transacao))}
-
-            ${campoDetalhe("Data e hora", formatarData(transacao.dataHora))}
-
-            ${campoDetalhe("Forma de pagamento", formaPagamento(transacao.formaPagamento))}
-
-            ${campoDetalhe("Remetente", transacao.remetente)}
-
-            ${campoDetalhe("Destinatário", transacao.destinatario)}
-
-            ${campoDetalhe(
-        "Score simulado de fraude",
-        new Intl.NumberFormat("pt-BR", {
-            style: "percent"
-        }).format(transacao.score)
-    )}
-
-        </div>
-
-        <div class="form-group">
-
-            <span class="label-medium">
-                Resultado do modelo
-            </span>
-
-            ${criarBadge(transacao.classificacao)}
-
-        </div>
-
-        <div class="form-group">
-
-            <span class="label-medium">
-                Status atual
-            </span>
-
-            ${criarBadge(transacao.status)}
-
-        </div>
-
-        <button type="button"
-                class="btn btn-primary"
-                data-relatorio-transacao="${transacao.id}">
-            Criar relatório
-        </button>
-    `;
-
-    abrirModal("modal-transacao");
-}
-
-
-/* 13. CHECKBOXES E SELEÇÃO */
+});
 
 function atualizarSelecao() {
-
     $("total-selecionadas").textContent =
-        selecionadas.size + " transações selecionadas";
+        selecionadas.size;
 
     $("btn-relatorio-selecionadas").disabled =
         selecionadas.size === 0;
@@ -919,23 +1049,25 @@ function atualizarSelecao() {
         botao.disabled = selecionadas.size === 0;
     });
 
-    $$("[data-selecionar]").forEach(checkbox => {
-
-        checkbox.checked = selecionadas.has(
-            Number(checkbox.dataset.selecionar)
+    $$("[data-selecionar-transacao]").forEach(input => {
+        input.checked = selecionadas.has(
+            Number(input.dataset.selecionarTransacao)
         );
     });
 }
 
 document.addEventListener("change", evento => {
+    const input = evento.target.closest(
+        "[data-selecionar-transacao]"
+    );
 
-    const checkbox = evento.target.closest("[data-selecionar]");
+    if (!input) return;
 
-    if (!checkbox) return;
+    const id = Number(
+        input.dataset.selecionarTransacao
+    );
 
-    const id = Number(checkbox.dataset.selecionar);
-
-    if (checkbox.checked) {
+    if (input.checked) {
         selecionadas.add(id);
     } else {
         selecionadas.delete(id);
@@ -944,11 +1076,195 @@ document.addEventListener("change", evento => {
     atualizarSelecao();
 });
 
+function abrirTransacao(id) {
+    const transacao = transacoes.find(
+        t => t.id === Number(id)
+    );
 
-/* 14. CRIAÇÃO DE RELATÓRIOS */
+    if (!transacao) return;
+
+    const conta = contas.find(
+        c => c.id === transacao.contaId
+    );
+
+    const score = transacao.score == null
+        ? "Não informado"
+        : new Intl.NumberFormat("pt-BR", {
+            style: "percent",
+            maximumFractionDigits: 2
+        }).format(transacao.score);
+
+    $("detalhes-transacao").innerHTML = `
+        <div class="form-grid">
+            ${campoDetalhe(
+        "Identificador",
+        transacao.identificador
+    )}
+
+            ${campoDetalhe(
+        "Conta",
+        conta?.numero
+    )}
+
+            ${campoDetalhe(
+        "Cliente",
+        conta?.nome
+    )}
+
+            ${campoDetalhe(
+        "Valor",
+        valorTransacao(transacao)
+    )}
+
+            ${campoDetalhe(
+        "Data e hora",
+        formatarData(transacao.dataHora)
+    )}
+
+            ${campoDetalhe(
+        "Modalidade",
+        formaPagamento(transacao.formaPagamento)
+    )}
+
+            ${campoDetalhe(
+        "Remetente",
+        transacao.remetente
+    )}
+
+            ${campoDetalhe(
+        "Destinatário",
+        transacao.destinatario
+    )}
+
+            ${campoDetalhe(
+        "Identificador do cartão",
+        transacao.identificadorCartao
+    )}
+
+            ${campoDetalhe(
+        "Score de fraude",
+        score
+    )}
+
+            <div class="form-group">
+                <span class="label-medium">
+                    Resultado do modelo
+                </span>
+
+                ${criarBadge(transacao.classificacao)}
+            </div>
+
+            <div class="form-group">
+                <span class="label-medium">
+                    Status atual
+                </span>
+
+                ${criarBadge(transacao.status)}
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button
+                type="button"
+                class="btn btn-primary"
+                data-relatorio-transacao="${transacao.id}">
+                Criar relatório
+            </button>
+        </div>
+    `;
+
+    abrirModal("modal-transacao");
+    atualizarIcones();
+}
+
+function preencherContasRelatorio() {
+    $("conta-relatorio").innerHTML = `
+        <option value="">Selecione uma conta</option>
+
+        ${contas.map(c => `
+            <option value="${c.id}">
+                ${escapar(c.numero)} — ${escapar(c.nome)}
+            </option>
+        `).join("")}
+    `;
+}
+
+function prepararRelatorio(ids = [], contaId = null) {
+    const escolhidas = transacoes.filter(
+        t => ids.includes(t.id)
+    );
+
+    const contasSelecionadas = new Set(
+        escolhidas.map(t => t.contaId)
+    );
+
+    if (contasSelecionadas.size > 1) {
+        mostrarToast(
+            "Selecione transações da mesma conta para este relatório.",
+            "warning"
+        );
+
+        return;
+    }
+
+    fecharModal();
+
+    preencherContasRelatorio();
+
+    $("form-relatorio").reset();
+
+    selecionadas.clear();
+
+    escolhidas.forEach(t => {
+        selecionadas.add(t.id);
+    });
+
+    const idConta = contaId
+        ?? escolhidas[0]?.contaId;
+
+    if (idConta != null) {
+        $("conta-relatorio").value =
+            String(idConta);
+    }
+
+    $("transacoes-relatorio").value =
+        escolhidas.map(t => t.identificador).join(", ");
+
+    atualizarSelecao();
+
+    navegar("relatorios");
+
+    $("titulo-relatorio").focus();
+}
+
+$("conta-relatorio").addEventListener("change", () => {
+    const contaId = Number(
+        $("conta-relatorio").value
+    );
+
+    const escolhidas = transacoes.filter(
+        t => selecionadas.has(t.id)
+            && t.contaId === contaId
+    );
+
+    selecionadas.clear();
+
+    escolhidas.forEach(t => {
+        selecionadas.add(t.id);
+    });
+
+    $("transacoes-relatorio").value =
+        escolhidas.map(t => t.identificador).join(", ");
+
+    atualizarSelecao();
+});
+
+$("btn-relatorio-selecionadas").addEventListener(
+    "click",
+    () => prepararRelatorio([...selecionadas])
+);
 
 $("btn-cancelar-relatorio").addEventListener("click", () => {
-
     $("form-relatorio").reset();
 
     selecionadas.clear();
@@ -957,82 +1273,44 @@ $("btn-cancelar-relatorio").addEventListener("click", () => {
 
     navegar("dashboard");
 
-    mostrarToast("Criação de relatório cancelada.", "info");
-
+    mostrarToast(
+        "Criação de relatório cancelada.",
+        "info"
+    );
 });
 
-function prepararRelatorio(ids = [], contaId = null) {
-
-    const escolhidas = transacoes.filter(
-        t => ids.includes(t.id)
-    );
-
-    const contasIds = [...new Set(
-        escolhidas.map(t => t.contaId)
-    )];
-
-    if (contasIds.length > 1) {
-        mostrarToast(
-            "Selecione transações da mesma conta para este relatório.",
-            "warning"
-        );
-        return;
-    }
-
-    const conta = contas.find(
-        c => c.id === (contaId ?? contasIds[0])
-    );
-
-    if (modalAtual) {
-        fecharModal(modalAtual);
-    }
-
-    navegar("relatorios");
-
-    $("conta-relatorio").value = conta?.numero || "";
-
-    $("transacoes-relatorio").value = escolhidas
-        .map(t => t.identificador)
-        .join(", ");
-
-    $("titulo-relatorio").focus();
-}
-
 function renderizarRelatorios() {
-
     $("lista-relatorios").innerHTML = relatorios.length
-        ? relatorios.map(relatorio => `
-            <article class="card section">
-
+        ? relatorios.map(r => `
+            <article class="card">
                 <div class="section-header">
-
-                    <h3>${escapar(relatorio.titulo)}</h3>
-
+                    <h3>${escapar(r.titulo)}</h3>
                     ${criarBadge("CONCLUIDA")}
-
                 </div>
-
-                <p>Conta: ${escapar(relatorio.conta)}</p>
 
                 <p>
-                    Transações:
-                    ${escapar(relatorio.transacoes || "Não selecionadas")}
+                    <strong>Conta:</strong>
+                    ${escapar(r.conta)}
                 </p>
 
-                <p>Analista: ${escapar(relatorio.analista)}</p>
+                <p>
+                    <strong>Transações:</strong>
+                    ${escapar(r.transacoes)}
+                </p>
 
-                <p>${formatarData(relatorio.data)}</p>
+                <p>
+                    <strong>Analista:</strong>
+                    ${escapar(r.analista)}
+                </p>
 
-                <div class="form-group">
+                <p>
+                    <strong>Data:</strong>
+                    ${formatarData(r.data)}
+                </p>
 
-                    <strong>Parecer</strong>
-
-                    <p style="white-space: pre-wrap">
-                        ${escapar(relatorio.parecer)}
-                    </p>
-
-                </div>
-
+                <p style="white-space: pre-wrap">
+                    ${escapar(r.parecer)}
+                </p>
             </article>
         `).join("")
         : estadoVazio("Nenhum relatório registrado.");
@@ -1040,182 +1318,128 @@ function renderizarRelatorios() {
     atualizarIcones();
 }
 
-$("form-relatorio").addEventListener("submit", evento => {
+$("form-relatorio").addEventListener(
+    "submit",
+    async evento => {
+        evento.preventDefault();
 
-    evento.preventDefault();
+        const titulo = $("titulo-relatorio")
+            .value.trim();
 
-    const titulo = $("titulo-relatorio").value.trim();
-    const conta = $("conta-relatorio").value.trim();
-    const parecer = $("parecer-relatorio").value.trim();
-
-    if (!titulo || !conta || !parecer) {
-
-        mostrarToast(
-            "Preencha todos os campos obrigatórios.",
-            "error"
+        const contaId = Number(
+            $("conta-relatorio").value
         );
 
-        return;
-    }
+        const parecer = $("parecer-relatorio")
+            .value.trim();
 
-    if (!contas.some(c => c.numero === conta)) {
-
-        mostrarToast(
-            "Informe uma conta existente, como CT-001.",
-            "error"
+        const conta = contas.find(
+            c => c.id === contaId
         );
 
-        return;
-    }
+        if (!titulo || !conta || !parecer) {
+            mostrarToast(
+                "Preencha todos os campos obrigatórios.",
+                "warning"
+            );
 
-    relatorios.push({
-        id: Date.now(),
-        titulo,
-        conta,
-        parecer,
-        transacoes: $("transacoes-relatorio").value,
-        analista: $("nome-analista").textContent.trim(),
-        data: new Date().toISOString()
-    });
+            return;
+        }
 
-    evento.target.reset();
+        if (titulo.length > 150 || parecer.length > 2000) {
+            mostrarToast(
+                "O título deve ter até 150 caracteres e o parecer até 2.000.",
+                "warning"
+            );
 
-    selecionadas.clear();
+            return;
+        }
 
-    atualizarSelecao();
-    renderizarRelatorios();
+        const escolhidas = transacoes.filter(
+            t => selecionadas.has(t.id)
+                && t.contaId === contaId
+        );
 
-    mostrarToast(
-        "Relatório registrado na demonstração.",
-        "success"
-    );
-});
+        if (!escolhidas.length) {
+            mostrarToast(
+                "Selecione pelo menos uma transação antes de continuar.",
+                "warning"
+            );
 
+            return;
+        }
 
-/* 15. HISTÓRICO */
+        const botao = $("btn-salvar-relatorio");
+        const textoOriginal = botao.textContent;
 
-function renderizarHistorico() {
+        botao.disabled = true;
+        botao.textContent = "Salvando...";
 
-    $("lista-historico").innerHTML = contas.map(conta => {
+        try {
+            if (modoDemonstracao) {
+                relatorios.unshift({
+                    id: Date.now(),
+                    titulo,
+                    conta: conta.numero,
+                    parecer,
+                    transacoes: escolhidas
+                        .map(t => t.identificador)
+                        .join(", "),
+                    analista: $("nome-analista").textContent,
+                    data: new Date().toISOString()
+                });
 
-        const identificadores = transacoes
-            .filter(t =>
-                t.contaId === conta.id
-                && t.classificacao === "SUSPEITA"
-            )
-            .map(t => t.identificador)
-            .join(", ");
+                mostrarToast(
+                    "Relatório criado na demonstração.",
+                    "success"
+                );
+            } else {
+                await API.abrirInvestigacao(
+                    titulo,
+                    parecer,
+                    escolhidas.map(t => t.id)
+                );
 
-        return `
-            <tr>
+                mostrarToast(
+                    "Investigação aberta. O relatório final será gerado após a conclusão.",
+                    "success"
+                );
+            }
 
-                <td data-label="ID do cliente">
-                    ${escapar(conta.numero)}
-                </td>
+            $("form-relatorio").reset();
 
-                <td data-label="Transação">
-                    ${escapar(identificadores)}
-                </td>
+            selecionadas.clear();
 
-                <td data-label="Início da análise">
-                    ${formatarData(conta.inicioAnalise)}
-                </td>
+            atualizarSelecao();
 
-                <td data-label="Responsável">
-                    ${escapar(conta.responsavel)}
-                </td>
+            if (!modoDemonstracao) {
+                await recarregarDados();
+            } else {
+                renderizarRelatorios();
+                renderizarDashboard();
+            }
 
-                <td data-label="Situação">
-                    ${criarBadge(conta.situacao)}
-                </td>
-
-            </tr>
-        `;
-    }).join("");
-
-    atualizarIcones();
-}
-
-
-/* 16. MODAIS ACESSÍVEIS */
-
-function abrirModal(id) {
-
-    focoAnterior = document.activeElement;
-
-    modalAtual = id;
-
-    $(id).hidden = false;
-
-    $("app").inert = true;
-
-    document.querySelector(".bottom-nav").inert = true;
-
-    document.body.style.overflow = "hidden";
-
-    atualizarIcones();
-
-    const primeiro = $(id).querySelector(
-        "button:not(:disabled), input, textarea"
-    );
-
-    primeiro?.focus();
-}
-
-function fecharModal(id) {
-
-    $(id).hidden = true;
-
-    $("app").inert = false;
-
-    document.querySelector(".bottom-nav").inert = false;
-
-    document.body.style.overflow = "";
-
-    modalAtual = null;
-
-    focoAnterior?.focus();
-}
-
-document.addEventListener("keydown", evento => {
-
-    if (evento.key === "Escape") {
-
-        if (modalAtual) {
-            fecharModal(modalAtual);
-        } else {
-            fecharPaineis();
+            navegar(
+                modoDemonstracao
+                    ? "relatorios"
+                    : "analises"
+            );
+        } catch (erro) {
+            mostrarToast(
+                erro.message,
+                "error"
+            );
+        } finally {
+            botao.disabled = false;
+            botao.textContent = textoOriginal;
         }
     }
+);
 
-    if (evento.key === "Tab" && modalAtual) {
-
-        const elementos = [...$(modalAtual).querySelectorAll(
-            "button:not(:disabled), input:not(:disabled), textarea:not(:disabled), a[href]"
-        )].filter(elemento => elemento.getClientRects().length);
-
-        const primeiro = elementos[0];
-        const ultimo = elementos[elementos.length - 1];
-
-        if (evento.shiftKey && document.activeElement === primeiro) {
-
-            evento.preventDefault();
-            ultimo?.focus();
-
-        } else if (!evento.shiftKey && document.activeElement === ultimo) {
-
-            evento.preventDefault();
-            primeiro?.focus();
-        }
-    }
-});
-
-
-/* 17. CONCLUIR INVESTIGAÇÃO */
-
-function confirmarConclusao(id) {
-
-    const conta = contas.find(c => c.id === Number(id));
+function confirmarConclusao(contaId) {
+    const conta = contas.find(
+        c => c.id === Number(contaId)
+    );
 
     if (!conta) return;
 
@@ -1223,8 +1447,8 @@ function confirmarConclusao(id) {
         "Concluir investigação";
 
     $("texto-confirmacao").textContent =
-        "Registre o parecer para concluir a investigação da conta "
-        + conta.numero + ". O bloqueio financeiro não será alterado.";
+        "Informe o parecer final da investigação da conta "
+        + conta.numero + ".";
 
     $("grupo-parecer").hidden = false;
 
@@ -1232,96 +1456,208 @@ function confirmarConclusao(id) {
 
     $("btn-confirmar-acao").disabled = true;
 
-    acaoConfirmacao = () => {
-
-        const parecer = $("parecer-confirmacao").value.trim();
+    acaoConfirmacao = async () => {
+        const parecer = $("parecer-confirmacao")
+            .value.trim();
 
         if (!parecer) return;
 
-        conta.situacao = "CONCLUIDA";
+        if (parecer.length > 2000) {
+            throw new Error(
+                "O parecer deve ter até 2.000 caracteres."
+            );
+        }
 
-        relatorios.push({
-            id: Date.now(),
-            titulo: "Conclusão de investigação",
-            conta: conta.numero,
-            parecer,
-            transacoes: "",
-            analista: $("nome-analista").textContent.trim(),
-            data: new Date().toISOString()
-        });
+        if (modoDemonstracao) {
+            conta.situacao = "CONCLUIDA";
 
-        fecharModal("modal-confirmacao");
+            relatorios.unshift({
+                id: Date.now(),
+                titulo: "Investigação da conta " + conta.numero,
+                conta: conta.numero,
+                parecer,
+                transacoes: transacoes
+                    .filter(t =>
+                        t.contaId === conta.id
+                        && t.classificacao === "SUSPEITA"
+                    )
+                    .map(t => t.identificador)
+                    .join(", "),
+                analista: $("nome-analista").textContent,
+                data: new Date().toISOString()
+            });
+        } else {
+            if (!conta.investigacaoId) {
+                throw new Error(
+                    "Nenhuma investigação vinculada à conta."
+                );
+            }
 
-        renderizarDashboard();
-        renderizarAnalises();
-        renderizarHistorico();
-        renderizarRelatorios();
+            await API.concluirInvestigacao(
+                conta.investigacaoId,
+                parecer
+            );
+        }
 
-        abrirConta(conta.id);
+        fecharModal();
 
         mostrarToast(
-            "Investigação concluída na demonstração.",
+            "Investigação concluída com sucesso.",
             "success"
         );
+
+        if (modoDemonstracao) {
+            renderizarDashboard();
+            renderizarAnalises();
+            renderizarContas();
+            renderizarRelatorios();
+            renderizarHistorico();
+        } else {
+            await recarregarDados();
+        }
+
+        abrirConta(conta.id);
     };
 
     abrirModal("modal-confirmacao");
 }
 
 $("parecer-confirmacao").addEventListener("input", () => {
-
     $("btn-confirmar-acao").disabled =
         !$("parecer-confirmacao").value.trim();
 });
 
-$("btn-confirmar-acao").addEventListener("click", () => {
-    acaoConfirmacao?.();
-});
+$("btn-confirmar-acao").addEventListener(
+    "click",
+    async () => {
+        if (!acaoConfirmacao) return;
 
+        const botao = $("btn-confirmar-acao");
 
-/* 18. NOTIFICAÇÕES */
+        botao.disabled = true;
+
+        try {
+            await acaoConfirmacao();
+        } catch (erro) {
+            mostrarToast(
+                erro.message,
+                "error"
+            );
+
+            botao.disabled = false;
+        }
+    }
+);
+function renderizarHistorico() {
+    const registros = modoDemonstracao
+        ? contas.map(c => ({
+            cliente: c.id,
+            transacoes: transacoes
+                .filter(t =>
+                    t.contaId === c.id
+                    && t.classificacao === "SUSPEITA"
+                )
+                .map(t => t.identificador)
+                .join(", "),
+            inicio: c.inicioAnalise,
+            responsavel: c.responsavel,
+            situacao: c.situacao
+        }))
+        : investigacoes.map(i => ({
+            cliente: (i.contaIds || []).join(", "),
+            transacoes: transacoes
+                .filter(t =>
+                    (i.transacaoIds || []).includes(t.id)
+                )
+                .map(t => t.identificador)
+                .join(", "),
+            inicio: i.dataAbertura,
+            responsavel: i.analistaId
+                ? "Analista " + i.analistaId
+                : "Não atribuído",
+            situacao: i.status
+        }));
+
+    $("lista-historico").innerHTML = registros.length
+        ? registros.map(r => `
+            <tr>
+                <td data-label="ID do cliente">
+                    ${escapar(r.cliente)}
+                </td>
+
+                <td data-label="Transação">
+                    ${escapar(r.transacoes)}
+                </td>
+
+                <td data-label="Início da análise">
+                    ${formatarData(r.inicio)}
+                </td>
+
+                <td data-label="Responsável">
+                    ${escapar(r.responsavel)}
+                </td>
+
+                <td data-label="Situação">
+                    ${criarBadge(r.situacao)}
+                </td>
+            </tr>
+        `).join("")
+        : `
+            <tr>
+                <td colspan="5">
+                    Nenhuma investigação registrada.
+                </td>
+            </tr>
+        `;
+
+    atualizarIcones();
+}
 
 function renderizarNotificacoes() {
-
-    const quantidade = alertas.filter(
-        alerta => !alerta.visualizado
+    const naoVisualizados = alertas.filter(
+        a => !a.visualizado
     ).length;
 
-    $("contador-alertas").textContent = quantidade;
+    $("contador-alertas").textContent =
+        naoVisualizados;
 
-    $("contador-alertas").hidden = quantidade === 0;
+    $("contador-alertas").hidden =
+        naoVisualizados === 0;
 
     $("btn-notificacoes").setAttribute(
         "aria-label",
-        quantidade + " alertas não vistos"
+        `${naoVisualizados} alertas não vistos`
     );
 
-    $("lista-notificacoes").innerHTML = alertas.length
-        ? alertas.map(alerta => `
-            <article class="notification-item
-                ${alerta.visualizado ? "" : "unread"}">
+    const ordenados = [...alertas].sort(
+        (a, b) =>
+            new Date(b.dataHora)
+            - new Date(a.dataHora)
+    );
 
-                <strong>${escapar(alerta.mensagem)}</strong>
+    $("lista-notificacoes").innerHTML =
+        ordenados.length
+            ? ordenados.map(a => `
+                <button
+                    type="button"
+                    class="notification-item ${a.visualizado ? "" : "unread"}"
+                    data-alerta="${a.id}">
 
-                <span class="caption">
-                    ${formatarData(alerta.dataHora)}
-                </span>
+                    <strong>
+                        ${escapar(a.mensagem)}
+                    </strong>
 
-                <button type="button"
-                        class="btn btn-tertiary"
-                        data-alerta="${alerta.id}">
-                    Ver transação
+                    <span class="caption">
+                        ${formatarData(a.dataHora)}
+                    </span>
                 </button>
-
-            </article>
-        `).join("")
-        : estadoVazio("Nenhum alerta disponível.");
+            `).join("")
+            : estadoVazio("Nenhuma notificação.");
 
     atualizarIcones();
 }
 
 $("btn-notificacoes").addEventListener("click", () => {
-
     const abrir = $("painel-notificacoes").hidden;
 
     fecharPaineis();
@@ -1334,46 +1670,138 @@ $("btn-notificacoes").addEventListener("click", () => {
     );
 });
 
-$("fechar-notificacoes").addEventListener("click", () => {
+$("fechar-notificacoes").addEventListener(
+    "click",
+    fecharPaineis
+);
 
-    fecharPaineis();
-
-    $("btn-notificacoes").focus();
-});
-
-function abrirAlerta(id) {
-
-    const alerta = alertas.find(a => a.id === Number(id));
+async function abrirAlerta(id) {
+    const alerta = alertas.find(
+        a => a.id === Number(id)
+    );
 
     if (!alerta) return;
 
-    alerta.visualizado = true;
+    if (modoDemonstracao) {
+        alerta.visualizado = true;
+    }
 
     renderizarNotificacoes();
 
     fecharPaineis();
 
-    $("btn-notificacoes").focus();
-
     abrirTransacao(alerta.transacaoId);
 }
 
+function abrirModal(id) {
+    const modal = $(id);
 
-/* 19. TOASTS */
+    if (!modal) return;
 
-function mostrarToast(mensagem, tipo = "neutral") {
+    if (modalAtual) {
+        fecharModal();
+    }
 
+    focoAnterior = document.activeElement;
+
+    modalAtual = modal;
+
+    modal.hidden = false;
+
+    document.body.style.overflow = "hidden";
+
+    const app = $("app");
+
+    if (!app.contains(modal)) {
+        app.inert = true;
+    }
+
+    const primeiroCampo = modal.querySelector(
+        "button:not([disabled]), input, textarea, select, [tabindex='0']"
+    );
+
+    primeiroCampo?.focus();
+
+    atualizarIcones();
+}
+
+function fecharModal() {
+    if (!modalAtual) return;
+
+    modalAtual.hidden = true;
+
+    modalAtual = null;
+
+    $("app").inert = false;
+
+    document.body.style.overflow = "";
+
+    acaoConfirmacao = null;
+
+    if (focoAnterior?.isConnected) {
+        focoAnterior.focus();
+    }
+
+    focoAnterior = null;
+}
+
+document.addEventListener("keydown", evento => {
+    if (evento.key === "Escape") {
+        if (modalAtual) {
+            fecharModal();
+        } else {
+            fecharPaineis();
+        }
+
+        return;
+    }
+
+    if (evento.key !== "Tab" || !modalAtual) {
+        return;
+    }
+
+    const elementos = [
+        ...modalAtual.querySelectorAll(
+            "button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex='0']"
+        )
+    ].filter(elemento =>
+        elemento.getClientRects().length > 0
+    );
+
+    if (!elementos.length) return;
+
+    const primeiro = elementos[0];
+
+    const ultimo = elementos[elementos.length - 1];
+
+    if (
+        evento.shiftKey
+        && document.activeElement === primeiro
+    ) {
+        evento.preventDefault();
+
+        ultimo.focus();
+    } else if (
+        !evento.shiftKey
+        && document.activeElement === ultimo
+    ) {
+        evento.preventDefault();
+
+        primeiro.focus();
+    }
+});
+
+function mostrarToast(mensagem, tipo = "info") {
     const icones = {
         success: "circle-check",
-        warning: "triangle-alert",
         error: "circle-x",
-        info: "info",
-        neutral: "info"
+        warning: "triangle-alert",
+        info: "info"
     };
 
     const toast = document.createElement("div");
 
-    toast.className = "toast toast-" + tipo;
+    toast.className = `toast toast-${tipo}`;
 
     toast.setAttribute(
         "role",
@@ -1381,27 +1809,28 @@ function mostrarToast(mensagem, tipo = "neutral") {
     );
 
     toast.innerHTML = `
-        <i class="toast-icon"
-           data-lucide="${icones[tipo] || "info"}"></i>
+        <i
+            class="toast-icon"
+            data-lucide="${icones[tipo] || "info"}">
+        </i>
 
-        <span style="flex: 1">
-            ${escapar(mensagem)}
-        </span>
+        <span>${escapar(mensagem)}</span>
 
-        <button type="button"
-                class="icon-button"
-                style="color: inherit"
-                aria-label="Fechar mensagem">
+        <button
+            type="button"
+            class="icon-button"
+            aria-label="Fechar mensagem">
 
             <i data-lucide="x"></i>
-
         </button>
     `;
 
     $("toast-container").appendChild(toast);
 
     toast.querySelector("button")
-        .addEventListener("click", () => toast.remove());
+        .addEventListener("click", () => {
+            toast.remove();
+        });
 
     if (tipo !== "error") {
         setTimeout(() => toast.remove(), 5000);
@@ -1410,14 +1839,15 @@ function mostrarToast(mensagem, tipo = "neutral") {
     atualizarIcones();
 }
 
+let conversaId = null;
 
-/* 20. ASSISTENTE VIRTUAL */
+let chatOcupado = false;
 
-function adicionarMensagem(texto, tipo) {
-
+function adicionarMensagem(texto, autor) {
     const mensagem = document.createElement("div");
 
-    mensagem.className = "chat-message " + tipo;
+    mensagem.className =
+        `chat-message ${autor}`;
 
     mensagem.textContent = texto;
 
@@ -1428,114 +1858,521 @@ function adicionarMensagem(texto, tipo) {
     });
 }
 
-$("form-chat").addEventListener("submit", evento => {
+function respostaDemonstracao(pergunta) {
+    const texto = normalizar(pergunta);
 
-    evento.preventDefault();
+    const suspeitas = transacoes.filter(
+        t => t.classificacao === "SUSPEITA"
+    );
 
-    const pergunta = $("chat-pergunta").value.trim();
+    if (texto.includes("suspeit")) {
+        const total = suspeitas.reduce(
+            (soma, t) => soma + t.valor,
+            0
+        );
 
-    if (!pergunta) return;
+        return `Na demonstração, existem ${suspeitas.length} transações suspeitas, totalizando ${formatarMoeda(total)}. Recomendo verificar o histórico das contas envolvidas.`;
+    }
 
-    adicionarMensagem(pergunta, "user");
+    if (
+        texto.includes("relatorio")
+        || texto.includes("parecer")
+    ) {
+        return "Para elaborar um relatório, selecione as transações relacionadas, verifique as movimentações da conta e registre um parecer fundamentado nas informações disponíveis.";
+    }
+
+    if (
+        texto.includes("analise")
+        || texto.includes("investig")
+    ) {
+        const abertas = contas.filter(
+            c => c.situacao !== "CONCLUIDA"
+        ).length;
+
+        return `Existem ${abertas} contas em análise na demonstração. Consulte os casos em aberto para verificar as movimentações e os respectivos responsáveis.`;
+    }
+
+    return "Estou no modo demonstração. Posso apresentar informações simuladas sobre transações suspeitas, investigações e elaboração de relatórios.";
+}
+
+async function enviarMensagem(pergunta) {
+    const texto = pergunta.trim();
+
+    if (!texto || chatOcupado) return;
+
+    chatOcupado = true;
+
+    adicionarMensagem(texto, "user");
 
     $("chat-pergunta").value = "";
 
-    adicionarMensagem(
-        "A assistente ainda não está conectada ao serviço de inteligência artificial. Esta tela é uma demonstração.",
-        "assistant"
+    $("chat-digitando").hidden = false;
+
+    const botao = $("form-chat").querySelector(
+        "button[type='submit']"
     );
-});
 
-$$(".chat-suggestions .chip").forEach(chip => {
+    if (botao) {
+        botao.disabled = true;
+    }
 
-    chip.addEventListener("click", () => {
+    try {
+        if (modoDemonstracao) {
+            await new Promise(
+                resolve => setTimeout(resolve, 600)
+            );
 
-        $("chat-pergunta").value = chip.textContent.trim();
+            adicionarMensagem(
+                respostaDemonstracao(texto),
+                "assistant"
+            );
+
+            return;
+        }
+
+        const token = API.obterToken();
+
+        if (!token) {
+            throw new Error(
+                "Faça login para utilizar o assistente."
+            );
+        }
+
+        const resposta = await fetch("/api/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "Authorization": "Bearer " + token
+            },
+            body: JSON.stringify({
+                mensagem: texto,
+                conversaId
+            })
+        });
+
+        if (resposta.status === 401) {
+            API.logout();
+
+            window.location.replace("login.html");
+
+            return;
+        }
+
+        if (!resposta.ok) {
+            throw new Error(
+                "O assistente está indisponível no momento."
+            );
+        }
+
+        const dados = await resposta.json();
+
+        if (!dados.resposta) {
+            throw new Error(
+                "Nenhuma resposta foi recebida."
+            );
+        }
+
+        conversaId = dados.conversaId;
+
+        adicionarMensagem(
+            dados.resposta,
+            "assistant"
+        );
+    } catch (erro) {
+        adicionarMensagem(
+            erro.message,
+            "assistant"
+        );
+    } finally {
+        chatOcupado = false;
+
+        $("chat-digitando").hidden = true;
+
+        if (botao) {
+            botao.disabled = false;
+        }
 
         $("chat-pergunta").focus();
+    }
+}
+
+$("form-chat").addEventListener(
+    "submit",
+    evento => {
+        evento.preventDefault();
+
+        enviarMensagem(
+            $("chat-pergunta").value
+        );
+    }
+);
+
+$$(".chat-suggestions .chip").forEach(botao => {
+    botao.addEventListener("click", () => {
+        enviarMensagem(
+            botao.textContent.trim()
+        );
     });
 });
 
+$("btn-sair").addEventListener("click", () => {
+    if (modoDemonstracao) {
+        mostrarToast(
+            "Você está no modo demonstração.",
+            "info"
+        );
 
-/* 21. EVENTOS DOS BOTÕES */
+        return;
+    }
 
-document.addEventListener("click", evento => {
+    API.logout();
 
-    const botao = evento.target.closest(
-        "button, a[data-page]"
+    conversaId = null;
+
+    window.location.replace("login.html");
+});
+
+document.addEventListener("click", async evento => {
+    const elemento = evento.target.closest(
+        "button, a"
     );
 
-    if (!botao) return;
+    if (!elemento) return;
 
-    const dados = botao.dataset;
+    const dados = elemento.dataset;
 
     if (dados.page) {
-
         evento.preventDefault();
 
         navegar(dados.page);
 
-    } else if (dados.conta) {
+        return;
+    }
 
+    if (dados.closeModal !== undefined) {
+        fecharModal();
+
+        return;
+    }
+
+    if (dados.conta !== undefined) {
         abrirConta(dados.conta);
 
-    } else if (dados.transacao) {
+        return;
+    }
 
+    if (dados.transacao !== undefined) {
         abrirTransacao(dados.transacao);
 
-    } else if (dados.alerta) {
+        return;
+    }
 
-        abrirAlerta(dados.alerta);
+    if (dados.alerta !== undefined) {
+        await abrirAlerta(dados.alerta);
 
-    } else if (dados.closeModal) {
+        return;
+    }
 
-        fecharModal(dados.closeModal);
+    if (dados.relatorioTransacao !== undefined) {
+        prepararRelatorio([
+            Number(dados.relatorioTransacao)
+        ]);
 
-    } else if (dados.relatorioConta) {
+        return;
+    }
 
-        prepararRelatorio([], Number(dados.relatorioConta));
+    if (dados.relatorioConta !== undefined) {
+        const contaId = Number(
+            dados.relatorioConta
+        );
 
-    } else if (dados.relatorioTransacao) {
+        const ids = transacoes
+            .filter(t =>
+                t.contaId === contaId
+                && t.classificacao === "SUSPEITA"
+            )
+            .map(t => t.id);
 
-        prepararRelatorio([Number(dados.relatorioTransacao)]);
+        prepararRelatorio(ids, contaId);
 
-    } else if (
-        botao.id === "btn-relatorio-selecionadas"
-        || botao.hasAttribute("data-relatorio-selecionadas")
-    ) {
+        return;
+    }
 
+    if (dados.relatorioSelecionadas !== undefined) {
         prepararRelatorio([...selecionadas]);
 
-    } else if (dados.concluir) {
+        return;
+    }
 
+    if (dados.concluir !== undefined) {
         confirmarConclusao(dados.concluir);
+
+        return;
+    }
+
+    if (dados.iniciar !== undefined) {
+        try {
+            elemento.disabled = true;
+
+            await API.iniciarInvestigacao(
+                Number(dados.iniciar)
+            );
+
+            await recarregarDados();
+
+            mostrarToast(
+                "Investigação iniciada.",
+                "success"
+            );
+        } catch (erro) {
+            mostrarToast(
+                erro.message,
+                "error"
+            );
+        } finally {
+            elemento.disabled = false;
+        }
+
+        return;
+    }
+
+    if (dados.recarregar !== undefined) {
+        await recarregarDados();
     }
 });
 
-$("btn-sair").addEventListener("click", () => {
-
-    mostrarToast(
-        "A autenticação ainda não está integrada ao portal.",
-        "info"
-    );
-});
-
-
-/* 22. INICIALIZAÇÃO DO SISTEMA */
-
-function iniciarSistema() {
-
+function renderizarTudo() {
     renderizarDashboard();
+
     renderizarAnalises();
+
     renderizarContas();
+
     renderizarTransacoes();
+
     renderizarRelatorios();
+
     renderizarHistorico();
+
     renderizarNotificacoes();
 
-    navegar(location.hash.slice(1) || "dashboard", false);
+    preencherContasRelatorio();
+
+    atualizarSelecao();
 
     atualizarIcones();
 }
 
+async function recarregarDados() {
+    if (modoDemonstracao) {
+        renderizarTudo();
+
+        return;
+    }
+
+    if (!API.estaAutenticado()) {
+        window.location.replace("login.html");
+
+        return;
+    }
+
+    const listas = [
+        "lista-analises",
+        "lista-contas",
+        "lista-transacoes",
+        "lista-relatorios"
+    ];
+
+    listas.forEach(id => {
+        $(id).innerHTML = estadoCarregando();
+    });
+
+    const indicadores = [
+        "total-concluidas",
+        "total-em-analise",
+        "total-contas-suspeitas",
+        "total-bloqueado",
+        "total-transacoes",
+        "total-suspeitas",
+        "valor-suspeito",
+        "percentual-suspeitas"
+    ];
+
+    indicadores.forEach(id => {
+        $(id).textContent = "—";
+    });
+
+    try {
+        await carregarDados();
+
+        renderizarTudo();
+    } catch (erro) {
+        if (!API.estaAutenticado()) {
+            window.location.replace("login.html");
+
+            return;
+        }
+
+        listas.forEach(id => {
+            $(id).innerHTML =
+                estadoErro(erro.message);
+        });
+
+        $("dashboard-casos").innerHTML = `
+            <tr>
+                <td colspan="4">
+                    ${estadoErro(erro.message)}
+                </td>
+            </tr>
+        `;
+
+        $("lista-historico").innerHTML = `
+            <tr>
+                <td colspan="5">
+                    ${estadoErro(erro.message)}
+                </td>
+            </tr>
+        `;
+
+        mostrarToast(
+            erro.message,
+            "error"
+        );
+
+        atualizarIcones();
+    }
+}
+
+async function iniciarSistema() {
+    if (
+        !modoDemonstracao
+        && !API.estaAutenticado()
+    ) {
+        window.location.replace("login.html");
+
+        return;
+    }
+
+    const pagina =
+        location.hash.slice(1) || "dashboard";
+
+    navegar(
+        $("page-" + pagina)
+            ? pagina
+            : "dashboard",
+        false
+    );
+
+    if (modoDemonstracao) {
+        carregarDemonstracao();
+
+        renderizarTudo();
+    } else {
+        await recarregarDados();
+    }
+}
+
 iniciarSistema();
+
+function aplicarTema(tema) {
+    document.documentElement.dataset.theme = tema;
+
+    localStorage.setItem("sentinela_analista_tema", tema);
+
+    const botao = $("btn-tema");
+    const escuro = tema === "dark";
+
+    botao.innerHTML = escuro
+        ? '<i data-lucide="sun"></i>'
+        : '<i data-lucide="moon"></i>';
+
+    botao.setAttribute(
+        "aria-label",
+        escuro ? "Ativar tema claro" : "Ativar tema escuro"
+    );
+
+    atualizarIcones();
+}
+
+$("btn-tema").addEventListener("click", () => {
+    const temaAtual = document.documentElement.dataset.theme;
+
+    aplicarTema(temaAtual === "dark" ? "light" : "dark");
+});
+
+function carregarPerfil() {
+    const nome = modoDemonstracao
+        ? "Thayna"
+        : sessionStorage.getItem("sentinela_analista_nome") || "Analista";
+
+    const email = modoDemonstracao
+        ? "analista@example.com"
+        : sessionStorage.getItem("sentinela_analista_email") || "Não informado";
+
+    $("nome-analista").textContent = nome;
+    $("nome-perfil").textContent = nome;
+    $("email-perfil").textContent = email;
+    $("saudacao-nome").textContent = nome;
+
+    const iniciais = nome
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(parte => parte.charAt(0).toUpperCase())
+        .join("");
+
+    $("avatar-analista").textContent = iniciais;
+    $("avatar-perfil").textContent = iniciais;
+}
+
+function fecharPerfil() {
+    $("painel-perfil").hidden = true;
+
+    $("btn-perfil").setAttribute("aria-expanded", "false");
+}
+
+$("btn-perfil").addEventListener("click", () => {
+    const abrir = $("painel-perfil").hidden;
+
+    fecharPaineis();
+
+    carregarPerfil();
+
+    $("painel-perfil").hidden = !abrir;
+
+    $("btn-perfil").setAttribute(
+        "aria-expanded",
+        String(abrir)
+    );
+});
+
+document.addEventListener("click", evento => {
+    if (!$("perfil-wrapper").contains(evento.target)) {
+        fecharPerfil();
+    }
+});
+
+document.addEventListener("keydown", evento => {
+    if (evento.key === "Escape" && !$("painel-perfil").hidden) {
+        fecharPerfil();
+        $("btn-perfil").focus();
+    }
+});
+
+$("btn-sair-perfil").addEventListener("click", () => {
+    $("btn-sair").click();
+});
+
+$("btn-sair").addEventListener("click", () => {
+    if (!modoDemonstracao) {
+        sessionStorage.removeItem("sentinela_analista_email");
+        sessionStorage.removeItem("sentinela_analista_nome");
+    }
+});
+
+const temaSalvo = localStorage.getItem("sentinela_analista_tema");
+
+aplicarTema(temaSalvo === "dark" ? "dark" : "light");
+
+carregarPerfil();

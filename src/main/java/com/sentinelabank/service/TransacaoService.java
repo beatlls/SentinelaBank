@@ -111,6 +111,7 @@ public class TransacaoService {
             return criterios.and(condicoes.toArray(Predicate[]::new));
         }, Sort.by(Sort.Direction.DESC, "dataHora", "id")).stream().map(TransacaoResponse::from).toList();
     }
+
     @Transactional(readOnly = true)
     public TransacaoResponse buscarPorId(Long id) {
 
@@ -119,5 +120,27 @@ public class TransacaoService {
                         HttpStatus.NOT_FOUND,
                         "Transação não encontrada"));
         return TransacaoResponse.from(transacao);
+    }
+
+    @Transactional(readOnly = true)
+    public List<TransacaoResponse> listarPorConta(Long contaId) {
+        return transacaoRepository.findByContaId(contaId)
+                .stream()
+                .map(this::converter)
+                .toList();
+    }
+
+    private TransacaoResponse converter(Transacao transacao) {
+        return new TransacaoResponse(
+                transacao.getId(),
+                transacao.getIdentificadorExterno(),
+                transacao.getValor(),
+                transacao.getDataHora(),
+                transacao.getFormaPagamento(),
+                transacao.getClassificacao(),
+                transacao.getScoreFraude(),
+                transacao.getStatus(),
+                transacao.getIdentificadorCartao(),
+                transacao.getConta().getId());
     }
 }
