@@ -50,7 +50,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties = {
         "SENTINELA_JWT_SECRET=c2VncmVkby1maWN0aWNpby1hcGVuYXMtcGFyYS10ZXN0ZXM=",
         "SENTINELA_ANALISTA_BOOTSTRAP_KEY=Y2hhdmUtZGUtcHJvdmlzaW9uYW1lbnRvLXBhcmEtdGVzdGVz",
-        "spring.datasource.url=jdbc:h2:mem:sentinelabank-teste"
+        "spring.datasource.url=jdbc:h2:mem:sentinelabank-teste",
+        "sentinela.ml.habilitado=false"
 })
 @Import(DadosTeste.class)
 class SentinelabankApplicationTests {

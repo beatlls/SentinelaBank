@@ -19,6 +19,9 @@ public interface TransacaoRepository extends JpaRepository<Transacao, Long>, Jpa
     List<Transacao> findByClassificacao(ClassificacaoFraude classificacao);
     List<Transacao> findByContaIdAndClassificacao(Long contaId, ClassificacaoFraude classificacao);
 
+    // Usado pelo FraudeService para a coluna transacoes_24h do modelo.
+    long countByContaIdAndDataHoraBetween(Long contaId, LocalDateTime inicio, LocalDateTime fim);
+
     interface IndicadorDiario {
         Long getContaId();
         LocalDate getDia();
