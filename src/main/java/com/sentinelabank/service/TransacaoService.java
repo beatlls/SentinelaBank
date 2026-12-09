@@ -2,10 +2,12 @@ package com.sentinelabank.service;
 
 import com.sentinelabank.dto.TransacaoRequest;
 import com.sentinelabank.dto.FiltroTransacao;
+import com.sentinelabank.dto.PrevisaoResponse;
 import com.sentinelabank.dto.TransacaoResponse;
 import com.sentinelabank.entity.Conta;
 import com.sentinelabank.entity.Transacao;
 import com.sentinelabank.enums.ClassificacaoFraude;
+import com.sentinelabank.enums.OrigemClassificacao;
 import com.sentinelabank.repository.ContaRepository;
 import com.sentinelabank.repository.TransacaoRepository;
 import lombok.RequiredArgsConstructor;
@@ -65,36 +67,26 @@ public class TransacaoService {
         transacao.setIdentificadorCartao(
                 request.identificadorCartao());
         transacao.setConta(conta);
-        // Salvar a transacao inicialmente como pendente
         transacaoRepository.save(transacao);
-        double score;
-        // Solicitar analise de fraude
-        try {
-            score = fraudeService.analisar(transacao);
-            if (!Double.isFinite(score) ||
-                    score < 0 || score > 1) {
+        if (!fraudeService.mlHabilitado()) {
+            aplicarClassificacao(transacao, fraudeService.simular(transacao.getValor()), OrigemClassificacao.SIMULACAO);
+        }
+        return TransacaoResponse.from(transacao);
+    }
 
-                throw new IllegalArgumentException(
-                        "Score inválido");
-            }
-        } catch (RuntimeException e) {
-            // Se a análise falhar, permanece pendente
-            return TransacaoResponse.from(transacao);
-        }
-        // Classificar a transacao
-        ClassificacaoFraude classificacao;
-        if (score >= 0.5) {
-            classificacao = ClassificacaoFraude.SUSPEITA;
-        } else {
-            classificacao = ClassificacaoFraude.SEM_INDICIO;
-        }
-        transacao.registrarClassificacao(classificacao, score);
-        transacaoRepository.save(transacao);
-        // Gerar alerta caso seja suspeita
+    @Transactional
+    public void salvarClassificacao(Long id, PrevisaoResponse previsao) {
+        transacaoRepository.findBloqueadaById(id)
+                .filter(t -> t.getClassificacao() == ClassificacaoFraude.NAO_CLASSIFICADA)
+                .ifPresent(t -> aplicarClassificacao(t, previsao, OrigemClassificacao.MODELO));
+    }
+
+    private void aplicarClassificacao(Transacao transacao, PrevisaoResponse previsao, OrigemClassificacao origem) {
+        var classificacao = previsao.suspeita() ? ClassificacaoFraude.SUSPEITA : ClassificacaoFraude.SEM_INDICIO;
+        transacao.registrarClassificacao(classificacao, previsao.probabilidade(), origem);
         if (classificacao == ClassificacaoFraude.SUSPEITA) {
             alertaService.gerarAlerta(transacao);
         }
-        return TransacaoResponse.from(transacao);
     }
     @Transactional(readOnly = true)
     public List<TransacaoResponse> listar(Collection<Long> contas, FiltroTransacao filtro) {

@@ -1,12 +1,14 @@
 package com.sentinelabank.entity;
 
 import com.sentinelabank.enums.ClassificacaoFraude;
+import com.sentinelabank.enums.OrigemClassificacao;
 import com.sentinelabank.enums.FormaPagamento;
 import com.sentinelabank.enums.StatusTransacao;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
+import lombok.AccessLevel;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
@@ -47,13 +49,19 @@ public class Transacao {
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    @Setter(AccessLevel.NONE)
     private ClassificacaoFraude classificacao =
             ClassificacaoFraude.NAO_CLASSIFICADA;
 
     @DecimalMin("0")
     @DecimalMax("1")
+    @Setter(AccessLevel.NONE)
     @Schema(description = "Score de 0 a 1, ausente enquanto a transação está pendente")
     private Double scoreFraude;
+
+    @Enumerated(EnumType.STRING)
+    @Setter(AccessLevel.NONE)
+    private OrigemClassificacao origemClassificacao;
 
     @NotNull
     @Enumerated(EnumType.STRING)
@@ -72,7 +80,7 @@ public class Transacao {
 
     public void registrarClassificacao(
             ClassificacaoFraude classificacao,
-            Double scoreFraude) {
+            Double scoreFraude, OrigemClassificacao origem) {
 
         if (this.classificacao !=
                 ClassificacaoFraude.NAO_CLASSIFICADA) {
@@ -82,7 +90,7 @@ public class Transacao {
 
         if (classificacao == null ||
                 classificacao == ClassificacaoFraude.NAO_CLASSIFICADA ||
-                scoreFraude == null ||
+                scoreFraude == null || origem == null ||
                 !Double.isFinite(scoreFraude) ||
                 scoreFraude < 0 || scoreFraude > 1) {
             throw new IllegalArgumentException(
@@ -91,6 +99,7 @@ public class Transacao {
 
         this.classificacao = classificacao;
         this.scoreFraude = scoreFraude;
+        this.origemClassificacao = origem;
 
         if (classificacao == ClassificacaoFraude.SUSPEITA) {
             this.status = StatusTransacao.EM_ANALISE;

@@ -36,6 +36,8 @@ Uma resposta de sucesso contém `status`, `mensagem` e `dados`. O campo `dados` 
 
 ## Transações, indicadores e investigações
 
+Com o ML habilitado, novas vendas são registradas como `PENDENTE_CLASSIFICACAO` e processadas em segundo plano. Consulte `GET /transacoes/{id}` para ver o resultado. A indisponibilidade do Python mantém a venda pendente, com novas tentativas. Investigações iniciadas recebem um `riscoAutomatico` separado do parecer humano quando as vendas vinculadas estiverem classificadas. Veja a [configuração do serviço Python](ml/README.md).
+
 | Rota | Uso |
 | --- | --- |
 | `GET /transacoes` | Listagem do analista. Aceita `contaIds` separados por vírgula. |
