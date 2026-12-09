@@ -7,10 +7,10 @@ import com.sentinelabank.repository.ContaRepository;
 import com.sentinelabank.repository.UsuarioRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-@Configuration
+@TestConfiguration(proxyBeanMethods = false)
 public class DadosTeste {
 
     @Bean
