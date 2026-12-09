@@ -77,6 +77,7 @@ public class SegurancaConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/analista/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/lojistas", "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/analistas").access(cadastroAnalista)
                         .requestMatchers("/error", "/swagger-ui.html", "/swagger-ui/**",
