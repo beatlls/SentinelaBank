@@ -53,6 +53,9 @@ public class SwaggerConfig {
         return grupo("transacoes", "Transações");
     }
 
+    @Bean
+    public GroupedOpenApi chatApi() { return grupo("chat", "SenSen");}
+
     private static GroupedOpenApi grupo(String nome, String rotulo) {
         String rota = "/" + nome;
         return GroupedOpenApi.builder()

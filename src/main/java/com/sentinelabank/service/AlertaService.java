@@ -38,6 +38,8 @@ public class AlertaService {
                 .map(this::converter)
                 .toList();
     }
+
+
     @Transactional(readOnly = true)
     public List<AlertaResponse> listarPorConta(Long contaId) {
         return alertaRepository.findByTransacaoContaId(contaId)
@@ -45,6 +47,8 @@ public class AlertaService {
                 .map(this::converter)
                 .toList();
     }
+
+
     @Transactional
     public AlertaResponse marcarComoVisualizado(Long id) {
         Alerta alerta = alertaRepository.findById(id)
@@ -54,6 +58,8 @@ public class AlertaService {
         alerta.marcarComoVisualizado();
         return converter(alertaRepository.save(alerta));
     }
+
+
     private AlertaResponse converter(Alerta alerta) {
         return new AlertaResponse(
                 alerta.getId(),
@@ -62,4 +68,6 @@ public class AlertaService {
                 alerta.getVisualizado(),
                 alerta.getTransacao().getId());
     }
+
+
 }
