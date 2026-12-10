@@ -84,7 +84,7 @@ Com o ML habilitado, novas vendas são registradas como `PENDENTE_CLASSIFICACAO`
 | `GET /dashboards/conjunto?contaIds=1,2` | Indicadores consolidados e padrões de pelo menos duas contas distintas para analistas. |
 | `POST /investigacoes` | Abre uma investigação com `titulo`, `descricao` e ao menos um ID em `transacaoIds`. |
 | `GET /investigacoes` e `GET /investigacoes/{id}` | Histórico e detalhes para analistas. |
-| `PATCH /investigacoes/{id}/iniciar` e `PATCH /investigacoes/{id}/concluir` | Transições feitas pelo analista responsável. A conclusão exige um `parecer`. |
+| `PATCH /investigacoes/{id}/iniciar` e `PATCH /investigacoes/{id}/concluir` | Transições feitas pelo analista responsável. A conclusão exige `parecer` e `golpeConfirmado`. Vendas vinculadas em `EM_ANALISE` passam a `BLOQUEADA` se a decisão for `true` ou a `LIBERADA` se for `false`. |
 | `GET /investigacoes/{id}/relatorio` | Download JSON da investigação e das transações associadas, para analistas. |
 
 As listagens de transações aceitam `inicio` e `fim` como data e hora ISO, além de `classificacao` e `status`. Os dashboards aceitam `inicio` e `fim` como datas inclusivas (`AAAA-MM-DD`) e retornam a série diária para o gráfico. A proporção é o número de suspeitas dividido pelo total de transações. A regra de análise conjunta sinaliza o mesmo identificador de cartão em transações suspeitas de duas ou mais contas selecionadas. O parecer da investigação fica separado da classificação e do score da transação.

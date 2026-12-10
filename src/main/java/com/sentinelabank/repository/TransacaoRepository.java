@@ -2,6 +2,7 @@ package com.sentinelabank.repository;
 
 import com.sentinelabank.entity.Transacao;
 import com.sentinelabank.enums.ClassificacaoFraude;
+import com.sentinelabank.enums.StatusTransacao;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -27,6 +28,17 @@ public interface TransacaoRepository extends JpaRepository<Transacao, Long>, Jpa
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Transacao> findBloqueadaById(Long id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select t from Transacao t
+            where t.status = :status and t.id in (
+                select vinculada.id from Investigacao i join i.transacoes vinculada
+                where i.id = :investigacaoId
+            )
+            order by t.id
+            """)
+    List<Transacao> buscarVinculadasParaDecisao(Long investigacaoId, StatusTransacao status);
 
     @Query("select t.id from Transacao t where t.classificacao = :classificacao and t.id > :apos order by t.id")
     List<Long> idsPendentes(ClassificacaoFraude classificacao, Long apos, Pageable pagina);

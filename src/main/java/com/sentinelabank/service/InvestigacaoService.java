@@ -7,6 +7,7 @@ import com.sentinelabank.dto.TransacaoResponse;
 import com.sentinelabank.entity.Investigacao;
 import com.sentinelabank.entity.Transacao;
 import com.sentinelabank.enums.PerfilUsuario;
+import com.sentinelabank.enums.StatusTransacao;
 import com.sentinelabank.exception.AcessoNegadoException;
 import com.sentinelabank.exception.RecursoNaoEncontradoException;
 import com.sentinelabank.repository.InvestigacaoRepository;
@@ -61,9 +62,12 @@ public class InvestigacaoService {
     }
 
     @Transactional
-    public InvestigacaoResponse concluir(Long id, String email, String parecer) {
+    public InvestigacaoResponse concluir(Long id, String email, String parecer, boolean golpeConfirmado) {
         var investigacao = buscarDoResponsavel(id, email);
         investigacao.concluir(parecer.strip());
+        var statusFinal = golpeConfirmado ? StatusTransacao.BLOQUEADA : StatusTransacao.LIBERADA;
+        transacoes.buscarVinculadasParaDecisao(id, StatusTransacao.EM_ANALISE)
+                .forEach(transacao -> transacao.atualizarStatus(statusFinal));
         return InvestigacaoResponse.from(investigacao);
     }
 

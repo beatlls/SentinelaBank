@@ -19,6 +19,8 @@ import com.sentinelabank.repository.UsuarioRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.servlet.Filter;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -192,9 +194,10 @@ class SentinelabankApplicationTests extends BancoPostgresTeste {
 				});
 	}
 
-	@Test
+	@ParameterizedTest
+	@ValueSource(booleans = {true, false})
 	@Transactional
-	void analisaContasEConcluiInvestigacaoSemAlterarClassificacao() throws Exception {
+	void analisaContasERefleteDecisaoParaLojistaSemAlterarClassificacao(boolean golpeConfirmado) throws Exception {
 		var mvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).addFilters(securityFilter).build();
 		String analista = fazerLogin(mvc, "analista@teste.com", "senha12345");
 		String lojista = fazerLogin(mvc, "lojista@teste.com", "senha12345");
@@ -213,10 +216,13 @@ class SentinelabankApplicationTests extends BancoPostgresTeste {
 				.andExpect(jsonPath("$.dados[0].classificacao").value("SUSPEITA"))
 				.andReturn().getResponse().getContentAsString();
 		Number transacaoImportada = JsonPath.read(importadas, "$.dados[0].id");
-		mvc.perform(multipart("/transacoes/conta/{id}/importar", primeira.getId())
+		String vendasLojista = mvc.perform(multipart("/transacoes/conta/{id}/importar", primeira.getId())
 				.file(csv("imp-2,7000.00,2026-12-07T14:00:00,CREDITO,cartao-teste",
 						"imp-3,50.00,2026-12-08T14:00:00,PIX,"))
-				.header(HttpHeaders.AUTHORIZATION, lojista)).andExpect(status().isCreated());
+				.header(HttpHeaders.AUTHORIZATION, lojista)).andExpect(status().isCreated())
+				.andReturn().getResponse().getContentAsString();
+		Number vendaSuspeita = JsonPath.read(vendasLojista, "$.dados[0].id");
+		Number vendaLiberada = JsonPath.read(vendasLojista, "$.dados[1].id");
 
 		mvc.perform(get("/transacoes").header(HttpHeaders.AUTHORIZATION, analista)
 				.param("contaIds", selecionadas).param("inicio", "2026-12-07T00:00:00")
@@ -238,8 +244,8 @@ class SentinelabankApplicationTests extends BancoPostgresTeste {
 				.andExpect(jsonPath("$.dados.padroes[0].ocorrencias").value(2));
 
 		String criacao = """
-				{"titulo":"Revisão de cartão","descricao":"Verificar operação","transacaoIds":[%d]}
-				""".formatted(transacaoImportada.longValue());
+				{"titulo":"Revisão de cartão","descricao":"Verificar operação","transacaoIds":[%d,%d,%d]}
+				""".formatted(transacaoImportada.longValue(), vendaSuspeita.longValue(), vendaLiberada.longValue());
 		String aberta = mvc.perform(post("/investigacoes").header(HttpHeaders.AUTHORIZATION, analista)
 				.contentType(MediaType.APPLICATION_JSON).content(criacao)).andExpect(status().isCreated())
 				.andReturn().getResponse().getContentAsString();
@@ -250,9 +256,28 @@ class SentinelabankApplicationTests extends BancoPostgresTeste {
 				.andExpect(status().isOk());
 		mvc.perform(patch("/investigacoes/{id}/concluir", id).header(HttpHeaders.AUTHORIZATION, analista)
 				.contentType(MediaType.APPLICATION_JSON).content("{\"parecer\":\"Operação revisada.\"}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("Informe se a investigação confirmou o golpe."));
+		mvc.perform(get("/transacoes/{id}", vendaSuspeita).header(HttpHeaders.AUTHORIZATION, lojista))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.dados.status").value("EM_ANALISE"));
+		String conclusao = """
+				{"parecer":"Operação revisada.","golpeConfirmado":%b}
+				""".formatted(golpeConfirmado);
+		mvc.perform(patch("/investigacoes/{id}/concluir", id).header(HttpHeaders.AUTHORIZATION, analista)
+				.contentType(MediaType.APPLICATION_JSON).content(conclusao))
 				.andExpect(status().isOk()).andExpect(jsonPath("$.dados.status").value("CONCLUIDA"));
+		entityManager.flush();
+		entityManager.clear();
+
+		String statusFinal = golpeConfirmado ? "BLOQUEADA" : "LIBERADA";
+		mvc.perform(get("/transacoes/{id}", vendaSuspeita).header(HttpHeaders.AUTHORIZATION, lojista))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.dados.status").value(statusFinal))
+				.andExpect(jsonPath("$.dados.classificacao").value("SUSPEITA"));
+		mvc.perform(get("/transacoes/{id}", vendaLiberada).header(HttpHeaders.AUTHORIZATION, lojista))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.dados.status").value("LIBERADA"));
 		mvc.perform(get("/investigacoes/{id}/relatorio", id).header(HttpHeaders.AUTHORIZATION, analista))
-				.andExpect(status().isOk()).andExpect(jsonPath("$.dados.transacoes[0].classificacao").value("SUSPEITA"))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.dados.transacoes[0].status").value(statusFinal))
+				.andExpect(jsonPath("$.dados.transacoes[0].classificacao").value("SUSPEITA"))
 				.andExpect(jsonPath("$.dados.transacoes[0].scoreFraude").value(0.9));
 	}
 

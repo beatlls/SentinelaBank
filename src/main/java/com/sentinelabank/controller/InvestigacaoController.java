@@ -52,10 +52,12 @@ public class InvestigacaoController {
     }
 
     @PatchMapping("/{id}/concluir")
-    @Operation(summary = "Concluir investigação com parecer obrigatório")
+    @Operation(summary = "Concluir investigação com parecer e decisão de fraude",
+            description = "Bloqueia ou libera as transações vinculadas que estiverem em análise.")
     public ResponseEntity<ResultModel<InvestigacaoResponse>> concluir(
             @PathVariable Long id, Principal principal, @Valid @RequestBody ParecerRequest request) {
-        return resultSucesso(HttpStatus.OK, investigacoes.concluir(id, principal.getName(), request.parecer()));
+        return resultSucesso(HttpStatus.OK, investigacoes.concluir(
+                id, principal.getName(), request.parecer(), request.golpeConfirmado()));
     }
 
     @GetMapping("/{id}/relatorio")
