@@ -1,4 +1,3 @@
-
 const $ = id => {
     const elemento = document.getElementById(id);
 
@@ -11,11 +10,7 @@ const $ = id => {
 
 const $$ = selector => document.querySelectorAll(selector);
 
-const modoDemonstracao = true;
-
-if (!sessionStorage.getItem("sentinela_analista_token")) {
-    window.location.replace("login.html");
-}
+const modoDemonstracao = location.port === "5500";
 
 const contas = [];
 const transacoes = [];
@@ -167,74 +162,163 @@ function campoDetalhe(rotulo, valor) {
 }
 
 function carregarDemonstracao() {
-    // Base inteiramente simulada. Documentos e telefones deliberadamente inválidos.
-    const clientes = [
-        ["104582-7", "Mariana Ribeiro", "Bella Moda", "Moda", "Helena Ribeiro"],
-        ["208391-4", "Rafael Almeida", "Tech Express", "Tecnologia", "Lúcia Almeida"],
-        ["305724-9", "Camila Martins", "Empório Martins", "Alimentação", "Sônia Martins"],
-        ["407816-2", "Lucas Ferreira", "LF Eletrônicos", "Eletrônicos", "Vera Ferreira"],
-        ["502943-6", "Juliana Costa", "Studio JC", "Beleza", "Marta Costa"],
-        ["609157-3", "Beatriz Santos", "BS Cosméticos", "Cosméticos", "Clara Santos"],
-        ["701836-5", "Fernanda Oliveira", "Flor de Liz", "Floricultura", "Rosa Oliveira"],
-        ["803492-1", "Bruno Carvalho", "BC Informática", "Informática", "Alice Carvalho"],
-        ["905267-8", "Amanda Rodrigues", "Espaço Amanda", "Serviços", "Laura Rodrigues"],
-        ["106834-0", "Pedro Mendes", "Mendes Autopeças", "Autopeças", "Irene Mendes"]
-    ];
-    const codigosTransacao = ["583927104826", "729481630592", "416837295104", "935172846203", "268491735820", "223005401501", "911856239313", "367469214295", "251282538206", "214832269481", "914655221101", "700832336208", "748913461122", "136171878809", "198912225902", "354342113419", "763595448017", "714294294451", "886833016361", "871590378377", "561902006518", "590573056992", "407473554860", "933251567391", "275259659197", "566854953850", "406404042870", "336890980656", "941629821539", "213114812281", "517010168081", "491257417623", "481597082643", "390355792387", "150711229823", "605645347792", "235447068293", "187525138707", "424493543665", "790757033266", "498837994177", "312933106111", "176040557040", "826046287257", "947087372942", "517045625552", "599410093881", "277660601409", "488136971784", "835339233454"];
-    const codigoTransacao = id => codigosTransacao[id - 1];
-    const socios = ["Eduardo Ribeiro", "Patrícia Almeida", "André Martins", "Carolina Ferreira", "Felipe Costa", "Daniel Santos", "Marcelo Oliveira", "Renata Carvalho", "Thiago Rodrigues", "Paula Mendes"];
-    const ruas = ["Alameda das Magnólias", "Rua dos Ipês", "Rua das Acácias", "Alameda dos Cedros", "Rua das Violetas", "Rua dos Jasmins", "Alameda das Palmeiras", "Rua das Hortênsias", "Rua dos Lírios", "Rua das Orquídeas"];
-    const riscos = {1: [30000, .90], 2: [6000, .95], 3: [4400, .85], 6: [12800, .98], 8: [7200, .88]};
-    const pagadores = ["Gabriel Duarte", "Isabela Nunes", "Diego Ramos", "Lívia Rocha", "Renato Lopes"];
-    clientes.forEach(([numero, nome, estabelecimento, categoria, nomeMae], i) => {
-        const id = i + 1;
-        const risco = riscos[id];
-        const concluida = id === 6 || id === 8;
-        const slug = `cliente${id}`;
-        contas.push({id, numero, nome, estabelecimento, nomeMae,
-            documento: `000.000.000-${String(id).padStart(2, "0")}`,
-            telefone: `(00) 90000-${String(id).padStart(4, "0")}`,
-            email: `${slug}@example.invalid`, site: `https://${slug}.example.invalid`,
-            endereco: `${ruas[i]}, ${100 + id * 17} - Jardim Aurora - São Paulo/SP`,
-            socio: socios[i], cpfSocio: `000.000.001-${String(id).padStart(2, "0")}`,
-            categoriaPrincipal: "Comércio e serviços", categoriaSecundaria: categoria,
-            identificacaoFatura: estabelecimento.toUpperCase(), ativo: id !== 10,
-            saldo: risco ? risco[0] + 10400 : 1800 + id * 735,
-            bloqueado: Boolean(risco && !concluida), suspeita: Boolean(risco),
-            responsavel: risco ? "Coraline" : null,
-            situacao: risco ? (concluida ? "CONCLUIDA" : id === 2 ? "ABERTA" : "EM_ANDAMENTO") : null,
-            valorSuspeito: risco?.[0] || 0,
-            inicioAnalise: risco ? "2026-12-07T11:00:00" : null
-        });
-        for (let j = 0; j < 5; j++) {
-            const tid = i * 5 + j + 1;
-            const suspeita = Boolean(risco && j === 2);
-            const saida = j === 1 || j === 4;
-            transacoes.push({id: tid, identificador: codigoTransacao(tid), contaId: id,
-                valor: suspeita ? risco[0] : id === 1 ? [900,500,30000,10000,250][j] : 120 + id * 73 + j * 115.5,
-                tipo: saida ? "SAIDA" : "ENTRADA",
-                remetente: saida ? nome : pagadores[(i+j)%5],
-                destinatario: saida ? ["Distribuidora Horizonte", "Comercial Aurora", "Atacado Primavera", "Distribuidora Cedro", "Comercial Estrela"][i%5] : nome,
-                dataHora: `2026-12-0${5+j%3}T${["09:00","10:30","14:20","16:40","19:15"][j]}:00`,
-                formaPagamento: ["PIX","DEBITO","CREDITO","PIX","DEBITO"][j],
-                classificacao: suspeita ? "SUSPEITA" : "SEM_INDICIO",
-                status: suspeita && !concluida ? "EM_ANALISE" : "LIBERADA",
-                score: suspeita ? risco[1] : (5 + (i+j)%8)/100,
-                identificadorCartao: j === 0 || j === 3 ? null : `•••• ${String(3100 + tid * 37)}`
-            });
+    contas.push(
+        {
+            id: 1,
+            numero: "CT-001",
+            nome: "Cliente Demonstração 01",
+            documento: "CPF DEMO 001",
+            email: "cliente01@example.com",
+            endereco: "São Paulo - SP",
+            categoriaPrincipal: "Comércio",
+            categoriaSecundaria: "Varejo",
+            identificacaoFatura: "CLIENTE01",
+            saldo: 40400,
+            bloqueado: true,
+            responsavel: "Thayna",
+            situacao: "EM_ANDAMENTO",
+            valorSuspeito: 30000,
+            inicioAnalise: "2026-12-05T14:20:00"
+        },
+        {
+            id: 2,
+            numero: "CT-002",
+            nome: "Cliente Demonstração 02",
+            documento: "CNPJ DEMO 002",
+            email: "cliente02@example.com",
+            endereco: "São Paulo - SP",
+            categoriaPrincipal: "Serviços",
+            categoriaSecundaria: "Consultoria",
+            identificacaoFatura: "CLIENTE02",
+            saldo: 6000,
+            bloqueado: true,
+            responsavel: "Maria Giovanna",
+            situacao: "ABERTA",
+            valorSuspeito: 6000,
+            inicioAnalise: "2026-12-06T09:30:00"
+        },
+        {
+            id: 3,
+            numero: "CT-003",
+            nome: "Cliente Demonstração 03",
+            documento: "CPF DEMO 003",
+            email: "cliente03@example.com",
+            endereco: "São Paulo - SP",
+            categoriaPrincipal: "Comércio",
+            categoriaSecundaria: "Alimentação",
+            identificacaoFatura: "CLIENTE03",
+            saldo: 4400,
+            bloqueado: true,
+            responsavel: "Thayna",
+            situacao: "EM_ANDAMENTO",
+            valorSuspeito: 4400,
+            inicioAnalise: "2026-12-07T11:00:00"
         }
-        if (concluida) relatorios.push({id: id, titulo: `Análise da conta ${numero}`, conta: numero,
-            parecer: "Movimentação revisada e investigação encerrada após análise documental.",
-            transacoes: codigoTransacao(i*5+3), analista: contas[i].responsavel, data: "2026-12-08T15:00:00"});
-    });
-    transacoes.filter(t => t.classificacao === "SUSPEITA").forEach((t,i) => {
-        alertas.push({id:i+1, transacaoId:t.id, mensagem:"Transação suspeita identificada: " + t.identificador,
-            dataHora:t.dataHora, visualizado:i%2 === 1});
-    });
+    );
+
+    transacoes.push(
+        {
+            id: 1,
+            identificador: "TX001",
+            contaId: 1,
+            valor: 900,
+            tipo: "ENTRADA",
+            remetente: "Pagador demonstração",
+            destinatario: contas[0].nome,
+            dataHora: "2026-12-05T09:00:00",
+            formaPagamento: "PIX",
+            classificacao: "SEM_INDICIO",
+            status: "LIBERADA",
+            score: 0.10
+        },
+        {
+            id: 2,
+            identificador: "TX002",
+            contaId: 1,
+            valor: 500,
+            tipo: "SAIDA",
+            remetente: contas[0].nome,
+            destinatario: "Fornecedor demonstração",
+            dataHora: "2026-12-05T10:30:00",
+            formaPagamento: "DEBITO",
+            classificacao: "SEM_INDICIO",
+            status: "LIBERADA",
+            score: 0.10
+        },
+        {
+            id: 3,
+            identificador: "TX003",
+            contaId: 1,
+            valor: 30000,
+            tipo: "ENTRADA",
+            remetente: "Pagador demonstração",
+            destinatario: contas[0].nome,
+            dataHora: "2026-12-05T14:20:00",
+            formaPagamento: "CREDITO",
+            classificacao: "SUSPEITA",
+            status: "EM_ANALISE",
+            score: 0.90
+        },
+        {
+            id: 4,
+            identificador: "TX004",
+            contaId: 1,
+            valor: 10000,
+            tipo: "ENTRADA",
+            remetente: "Pagador demonstração",
+            destinatario: contas[0].nome,
+            dataHora: "2026-12-05T16:40:00",
+            formaPagamento: "PIX",
+            classificacao: "SEM_INDICIO",
+            status: "LIBERADA",
+            score: 0.10
+        },
+        {
+            id: 5,
+            identificador: "TX005",
+            contaId: 2,
+            valor: 6000,
+            tipo: "ENTRADA",
+            remetente: "Pagador demonstração",
+            destinatario: contas[1].nome,
+            dataHora: "2026-12-06T09:30:00",
+            formaPagamento: "PIX",
+            classificacao: "SUSPEITA",
+            status: "EM_ANALISE",
+            score: 0.90
+        },
+        {
+            id: 6,
+            identificador: "TX006",
+            contaId: 3,
+            valor: 4400,
+            tipo: "ENTRADA",
+            remetente: "Pagador demonstração",
+            destinatario: contas[2].nome,
+            dataHora: "2026-12-07T11:00:00",
+            formaPagamento: "CREDITO",
+            classificacao: "SUSPEITA",
+            status: "EM_ANALISE",
+            score: 0.85
+        }
+    );
+
+    transacoes
+        .filter(t => t.classificacao === "SUSPEITA")
+        .forEach((t, i) => {
+            alertas.push({
+                id: i + 1,
+                transacaoId: t.id,
+                mensagem: "Transação suspeita identificada: "
+                    + t.identificador,
+                dataHora: t.dataHora,
+                visualizado: false
+            });
+        });
 }
 
 function navegar(pagina, alterarHash = true) {
-    const destino = document.getElementById("page-" + pagina);
+    const destino = $("page-" + pagina);
 
     if (!destino) return;
 
@@ -254,7 +338,6 @@ function navegar(pagina, alterarHash = true) {
         }
     });
 
-    fecharModal();
     fecharPaineis();
 
     if (alterarHash && location.hash !== "#" + pagina) {
@@ -297,7 +380,25 @@ function alternarMenu() {
     $("btn-mais").setAttribute("aria-expanded", String(abrir));
 }
 
-$("btn-menu").addEventListener("click", alternarMenu);
+$("btn-menu").addEventListener("click", () => {
+    if (
+        window.matchMedia(
+            "(width >= 64em) and (width < 80em) and (height > 31.25em)"
+        ).matches
+    ) {
+        const expandido = $("app")
+            .classList.toggle("sidebar-expanded");
+
+        $("btn-menu").setAttribute(
+            "aria-expanded",
+            String(expandido)
+        );
+
+        return;
+    }
+
+    alternarMenu();
+});
 
 $("btn-mais").addEventListener("click", alternarMenu);
 
@@ -751,8 +852,7 @@ function abrirConta(id) {
             </button>
         </div>
 
-        <div class="filter-bar">${seletorMovimentacao("conta")}</div>
-        ${criarTabelaTransacoes(movimentacoes, "conta")}
+        ${criarTabelaTransacoes(movimentacoes)}
 
         <div class="button-group"
              style="margin-top: 16px">
@@ -801,15 +901,10 @@ $("voltar-contas").addEventListener("click", () => {
 
     $("busca-contas").focus();
 });
-const filtrosMovimentacao = { geral: "", conta: "" };
-function seletorMovimentacao(contexto) {
-    const filtro = filtrosMovimentacao[contexto];
-    return `<div class="form-group"><label for="movimentacao-${contexto}">Entrada / Saída</label><select id="movimentacao-${contexto}" class="form-control" data-filtro-movimentacao="${contexto}"><option value="" ${!filtro ? "selected" : ""}>Todos</option><option value="ENTRADA" ${filtro === "ENTRADA" ? "selected" : ""}>Entrada</option><option value="SAIDA" ${filtro === "SAIDA" ? "selected" : ""}>Saída</option></select></div>`;
-}
-$("busca-transacoes").closest(".form-group").insertAdjacentHTML("afterend", seletorMovimentacao("geral"));
-function criarTabelaTransacoes(lista, contexto = "geral") {
-    const filtro = filtrosMovimentacao[contexto];
-    lista = lista.filter(t => !filtro || t.tipo === filtro);
+function criarTabelaTransacoes(lista) {
+    if (!lista.length) {
+        return estadoVazio("Nenhuma transação encontrada.");
+    }
 
     return `
         <div class="table-container">
@@ -829,7 +924,7 @@ function criarTabelaTransacoes(lista, contexto = "geral") {
                 </thead>
 
                 <tbody>
-                    ${lista.length ? lista.map(t => `
+                    ${lista.map(t => `
                         <tr>
                             <td data-label="Selecionar">
                                 <input
@@ -878,29 +973,12 @@ function criarTabelaTransacoes(lista, contexto = "geral") {
                                 ${criarBadge(t.status)}
                             </td>
                         </tr>
-                    `).join("") : `<tr><td colspan="9">Nenhuma transação encontrada.</td></tr>`}
+                    `).join("")}
                 </tbody>
             </table>
         </div>
     `;
 }
-
-document.addEventListener("change", evento => {
-    const seletor = evento.target.closest("[data-filtro-movimentacao]");
-    if (!seletor) return;
-    const contexto = seletor.dataset.filtroMovimentacao;
-    filtrosMovimentacao[contexto] = seletor.value;
-    if (contexto === "geral") renderizarTransacoes();
-    else {
-        const conta = contas.find(c => c.id === contaAtual) || contaAtual;
-        const id = typeof conta === "object" ? conta?.id : conta;
-        const tabela = $("movimentacoes-conta").querySelector(".table-container");
-        tabela.outerHTML = criarTabelaTransacoes(transacoes.filter(t => t.contaId === id), "conta");
-        atualizarSelecao();
-        atualizarIcones();
-    }
-    document.querySelector(`[data-filtro-movimentacao="${contexto}"]`)?.focus();
-});
 
 function renderizarTransacoes() {
     const busca = normalizar(
@@ -962,7 +1040,7 @@ function renderizarTransacoes() {
 
 function atualizarSelecao() {
     $("total-selecionadas").textContent =
-        `${selecionadas.size} transações selecionadas`;
+        selecionadas.size;
 
     $("btn-relatorio-selecionadas").disabled =
         selecionadas.size === 0;
@@ -1111,16 +1189,6 @@ function preencherContasRelatorio() {
     `;
 }
 
-function preencherTransacoesRelatorio() {
-    const contaId = Number($("conta-relatorio").value);
-    $("transacoes-relatorio").innerHTML = transacoes.filter(t => t.contaId === contaId).map(t => `<option value="${t.id}" ${selecionadas.has(t.id) ? "selected" : ""}>${escapar(t.identificador)} — ${formatarMoeda(t.valor)}</option>`).join("");
-}
-$("transacoes-relatorio").addEventListener("change", () => {
-    selecionadas.clear();
-    for (const opcao of $("transacoes-relatorio").selectedOptions) selecionadas.add(Number(opcao.value));
-    atualizarSelecao();
-});
-
 function prepararRelatorio(ids = [], contaId = null) {
     const escolhidas = transacoes.filter(
         t => ids.includes(t.id)
@@ -1144,7 +1212,6 @@ function prepararRelatorio(ids = [], contaId = null) {
     preencherContasRelatorio();
 
     $("form-relatorio").reset();
-    preencherTransacoesRelatorio();
 
     selecionadas.clear();
 
@@ -1160,7 +1227,8 @@ function prepararRelatorio(ids = [], contaId = null) {
             String(idConta);
     }
 
-    preencherTransacoesRelatorio();
+    $("transacoes-relatorio").value =
+        escolhidas.map(t => t.identificador).join(", ");
 
     atualizarSelecao();
 
@@ -1185,7 +1253,8 @@ $("conta-relatorio").addEventListener("change", () => {
         selecionadas.add(t.id);
     });
 
-    preencherTransacoesRelatorio();
+    $("transacoes-relatorio").value =
+        escolhidas.map(t => t.identificador).join(", ");
 
     atualizarSelecao();
 });
@@ -1197,7 +1266,6 @@ $("btn-relatorio-selecionadas").addEventListener(
 
 $("btn-cancelar-relatorio").addEventListener("click", () => {
     $("form-relatorio").reset();
-    preencherTransacoesRelatorio();
 
     selecionadas.clear();
 
@@ -1211,59 +1279,44 @@ $("btn-cancelar-relatorio").addEventListener("click", () => {
     );
 });
 
-function abrirRelatorio(indice, registro = null) {
-    const r = registro || relatorios[indice];
-    if (!r) return;
-    let modal = document.getElementById("modal-relatorio");
-    if (!modal) {
-        modal = document.createElement("div");
-        modal.id = "modal-relatorio";
-        modal.className = "modal-overlay";
-        modal.hidden = true;
-        document.body.appendChild(modal);
-    }
-    modal.innerHTML = `
-        <section class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-relatorio" style="max-height:90vh;overflow-y:auto">
-            <div class="modal-header">
-                <h2 id="titulo-modal-relatorio">${escapar(r.titulo)}</h2>
-                <button type="button" class="icon-button" data-close-modal="modal-relatorio" aria-label="Fechar relatório"><i data-lucide="x"></i></button>
-            </div>
-            <div style="overflow-wrap:anywhere">
-                <p>${criarBadge(r.situacao || "CONCLUIDA")}</p>
-                <p><strong>Conta:</strong> ${escapar(r.conta)}</p>
-                <p><strong>Transações:</strong> ${escapar(r.transacoes)}</p>
-                <p><strong>Analista:</strong> ${escapar(r.analista)}</p>
-                <p><strong>Data:</strong> ${formatarData(r.data)}</p>
-                <h3>Parecer da investigação</h3>
-                <p style="white-space:pre-wrap">${escapar(r.parecer)}</p>
-            </div>
-            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-close-modal="modal-relatorio">Fechar</button></div>
-        </section>`;
-    abrirModal("modal-relatorio");
-}
-
 function renderizarRelatorios() {
     $("lista-relatorios").innerHTML = relatorios.length
-        ? relatorios.map((r, indice) => `
-            <article class="card" style="cursor:pointer" data-card-relatorio="${indice}">
+        ? relatorios.map(r => `
+            <article class="card">
                 <div class="section-header">
                     <h3>${escapar(r.titulo)}</h3>
                     ${criarBadge("CONCLUIDA")}
                 </div>
-                <p><strong>Conta:</strong> ${escapar(r.conta)}</p>
-                <p><strong>Analista:</strong> ${escapar(r.analista)}</p>
-                <p><strong>Data:</strong> ${formatarData(r.data)}</p>
-                <button type="button" class="btn btn-primary" data-ver-relatorio="${indice}">Visualizar relatório</button>
+
+                <p>
+                    <strong>Conta:</strong>
+                    ${escapar(r.conta)}
+                </p>
+
+                <p>
+                    <strong>Transações:</strong>
+                    ${escapar(r.transacoes)}
+                </p>
+
+                <p>
+                    <strong>Analista:</strong>
+                    ${escapar(r.analista)}
+                </p>
+
+                <p>
+                    <strong>Data:</strong>
+                    ${formatarData(r.data)}
+                </p>
+
+                <p style="white-space: pre-wrap">
+                    ${escapar(r.parecer)}
+                </p>
             </article>
         `).join("")
         : estadoVazio("Nenhum relatório registrado.");
+
     atualizarIcones();
 }
-
-$("lista-relatorios").addEventListener("click", evento => {
-    const card = evento.target.closest("[data-card-relatorio]");
-    if (card) abrirRelatorio(Number(card.dataset.cardRelatorio));
-});
 
 $("form-relatorio").addEventListener(
     "submit",
@@ -1337,7 +1390,7 @@ $("form-relatorio").addEventListener(
                 });
 
                 mostrarToast(
-                    "Relatório criado com sucesso.",
+                    "Relatório criado na demonstração.",
                     "success"
                 );
             } else {
@@ -1354,7 +1407,6 @@ $("form-relatorio").addEventListener(
             }
 
             $("form-relatorio").reset();
-            preencherTransacoesRelatorio();
 
             selecionadas.clear();
 
@@ -1364,7 +1416,6 @@ $("form-relatorio").addEventListener(
                 await recarregarDados();
             } else {
                 renderizarRelatorios();
-                renderizarHistorico();
                 renderizarDashboard();
             }
 
@@ -1497,11 +1548,10 @@ $("btn-confirmar-acao").addEventListener(
         }
     }
 );
-let registrosHistorico = [];
 function renderizarHistorico() {
     const registros = modoDemonstracao
-        ? contas.filter(c => c.situacao).map(c => ({
-            cliente: c.numero,
+        ? contas.map(c => ({
+            cliente: c.id,
             transacoes: transacoes
                 .filter(t =>
                     t.contaId === c.id
@@ -1528,20 +1578,15 @@ function renderizarHistorico() {
             situacao: i.status
         }));
 
-    registrosHistorico = registros;
     $("lista-historico").innerHTML = registros.length
-        ? registros.map((r, indice) => {
-            return `
+        ? registros.map(r => `
             <tr>
                 <td data-label="ID do cliente">
                     ${escapar(r.cliente)}
                 </td>
 
                 <td data-label="Transação">
-                    ${String(r.transacoes || "").split(", ").map(codigo => {
-                const t = transacoes.find(t => t.identificador === codigo);
-                return t ? `<button type="button" class="btn btn-tertiary" data-transacao="${t.id}">${escapar(codigo)}</button>` : escapar(codigo);
-            }).join(" ")}
+                    ${escapar(r.transacoes)}
                 </td>
 
                 <td data-label="Início da análise">
@@ -1554,10 +1599,9 @@ function renderizarHistorico() {
 
                 <td data-label="Situação">
                     ${criarBadge(r.situacao)}
-                    <button type="button" class="btn btn-tertiary" data-historico-relatorio="${indice}">Visualizar relatório</button>
                 </td>
             </tr>
-        `; }).join("")
+        `).join("")
         : `
             <tr>
                 <td colspan="5">
@@ -1568,17 +1612,6 @@ function renderizarHistorico() {
 
     atualizarIcones();
 }
-
-$("lista-historico").addEventListener("click", evento => {
-    const botao = evento.target.closest("[data-historico-relatorio]");
-    if (!botao) return;
-    const registro = registrosHistorico[Number(botao.dataset.historicoRelatorio)];
-    if (!registro) return;
-    const salvo = relatorios.find(r => r.conta === registro.cliente);
-    abrirRelatorio(-1, {titulo: `Análise da conta ${registro.cliente}`, conta: registro.cliente,
-        transacoes: registro.transacoes, analista: registro.responsavel || "Não atribuído", data: registro.inicio,
-        parecer: "Parecer final ainda não registrado.", ...salvo, situacao: registro.situacao});
-});
 
 function renderizarNotificacoes() {
     const naoVisualizados = alertas.filter(
@@ -1827,44 +1860,39 @@ function adicionarMensagem(texto, autor) {
 
 function respostaDemonstracao(pergunta) {
     const texto = normalizar(pergunta);
-    if (/\b(obrigad[oa]|valeu|agradeco)\b/.test(texto)) return "Por nada, Coraline! Estou à disposição. 🛡️";
-    if (/\b(tchau|ate logo|ate mais|boa noite,? ate)\b/.test(texto)) return "Até mais, Coraline! Conte comigo nas próximas investigações.";
-    if (/\b(tudo\s+bem|td\s+bem|tudo\s+otimo|como vai|como voce esta|tudo certo)\b/.test(texto)) return "Tudo bem, Coraline! E com você? Estou pronto para ajudar nas investigações.";
-    if (/\b(ola|oi|opa|bom dia|boa tarde|boa noite|e ai)\b/.test(texto)) return "Olá, Coraline! Como posso ajudar você hoje?";
-    if (/\b(quem e voce|seu nome|o que voce faz|ajuda)\b/.test(texto)) return "Sou o Sensen, seu parceiro de investigação! Posso consultar alertas, transações e scores de fraude.";
-    const conta = contas.find(c => c.id === 1);
-    const minhas = transacoes.filter(t => t.contaId === conta?.id);
-    const avisos = alertas.filter(a => minhas.some(t => t.id === a.transacaoId));
-    const prefixo = `Conta ${conta?.numero || "não informada"}: `;
-    const detalhe = t => `${t.identificador} (ID ${t.id}) — ${formatarMoeda(t.valor)} | ${formaPagamento(t.formaPagamento)} | ${statusConfig[t.classificacao]?.[0] || t.classificacao} | Score: ${Math.round(t.score * 100)}%`;
-    const codigo = texto.match(/\b(\d{12})\b/);
-    if (codigo) {
-        const t = minhas.find(t => t.identificador === codigo[1]);
-        return prefixo + (t ? detalhe(t) : "Transação não encontrada nesta conta.");
-    }
-    const id = texto.match(/(?:tx0*|#|\bid\s*|transacao\s+)(\d+)/i);
-    if (id) {
-        const t = minhas.find(t => t.id === Number(id[1]));
-        return prefixo + (t ? detalhe(t) : "Transação não encontrada nesta conta.");
-    }
-    if (texto.includes("score")) {
-        return prefixo + (minhas.length
-            ? "Scores de fraude das transações:\n" + minhas.map(t => `${t.identificador} (ID ${t.id}) — Score: ${t.score != null && Number.isFinite(Number(t.score)) ? Math.round(Number(t.score) * 100) + "%" : "Não informado"}`).join("\n")
-            : "Nenhuma transação encontrada nesta conta.");
-    }
-    if (texto.includes("alerta")) {
-        const naoVistos = avisos.filter(a => !a.visualizado);
-        if (texto.includes("nao visualiz")) return prefixo + `Você possui ${naoVistos.length} alerta(s) ainda não visualizado(s).`;
-        return prefixo + `Você tem ${avisos.length} alerta(s), sendo ${naoVistos.length} não visualizado(s).`;
-    }
-    if (texto.includes("status") && texto.includes("conta")) return prefixo + (conta?.ativo ? "A conta está ativa." : "A conta está desativada.") + (conta?.bloqueado ? " Há saldo bloqueado." : "");
-    if (texto.includes("especific") || texto.includes("consultar uma transacao")) return prefixo + "Informe o ID da transação. Exemplo: consultar transação 3.";
+
+    const suspeitas = transacoes.filter(
+        t => t.classificacao === "SUSPEITA"
+    );
+
     if (texto.includes("suspeit")) {
-        const lista = minhas.filter(t => t.classificacao === "SUSPEITA");
-        return prefixo + (lista.length ? lista.map(detalhe).join("\n") : "Nenhuma transação suspeita encontrada.");
+        const total = suspeitas.reduce(
+            (soma, t) => soma + t.valor,
+            0
+        );
+
+        return `Na demonstração, existem ${suspeitas.length} transações suspeitas, totalizando ${formatarMoeda(total)}. Recomendo verificar o histórico das contas envolvidas.`;
     }
-    if (texto.includes("transa")) return prefixo + [...minhas].sort((a,b) => b.dataHora.localeCompare(a.dataHora)).map(detalhe).join("\n");
-    return "Coraline, posso ajudar com alertas, contas e transações. Experimente uma das perguntas sugeridas.";
+
+    if (
+        texto.includes("relatorio")
+        || texto.includes("parecer")
+    ) {
+        return "Para elaborar um relatório, selecione as transações relacionadas, verifique as movimentações da conta e registre um parecer fundamentado nas informações disponíveis.";
+    }
+
+    if (
+        texto.includes("analise")
+        || texto.includes("investig")
+    ) {
+        const abertas = contas.filter(
+            c => c.situacao !== "CONCLUIDA"
+        ).length;
+
+        return `Existem ${abertas} contas em análise na demonstração. Consulte os casos em aberto para verificar as movimentações e os respectivos responsáveis.`;
+    }
+
+    return "Estou no modo demonstração. Posso apresentar informações simuladas sobre transações suspeitas, investigações e elaboração de relatórios.";
 }
 
 async function enviarMensagem(pergunta) {
@@ -1969,10 +1997,6 @@ async function enviarMensagem(pergunta) {
     }
 }
 
-if (modoDemonstracao && !$("chat-mensagens").children.length) {
-    adicionarMensagem("Olá, Coraline! Sou o Sensen, seu parceiro de investigação. Como posso ajudar você hoje?", "assistant");
-}
-
 $("form-chat").addEventListener(
     "submit",
     evento => {
@@ -1993,9 +2017,19 @@ $$(".chat-suggestions .chip").forEach(botao => {
 });
 
 $("btn-sair").addEventListener("click", () => {
-    sessionStorage.removeItem("sentinela_analista_token");
-    sessionStorage.removeItem("sentinela_analista_nome");
-    sessionStorage.removeItem("sentinela_analista_email");
+    if (modoDemonstracao) {
+        mostrarToast(
+            "Você está no modo demonstração.",
+            "info"
+        );
+
+        return;
+    }
+
+    API.logout();
+
+    conversaId = null;
+
     window.location.replace("login.html");
 });
 
@@ -2224,7 +2258,7 @@ async function iniciarSistema() {
         location.hash.slice(1) || "dashboard";
 
     navegar(
-        document.getElementById("page-" + pagina)
+        $("page-" + pagina)
             ? pagina
             : "dashboard",
         false
@@ -2269,7 +2303,7 @@ $("btn-tema").addEventListener("click", () => {
 
 function carregarPerfil() {
     const nome = modoDemonstracao
-        ? "Coraline"
+        ? "Thayna"
         : sessionStorage.getItem("sentinela_analista_nome") || "Analista";
 
     const email = modoDemonstracao
@@ -2330,19 +2364,15 @@ $("btn-sair-perfil").addEventListener("click", () => {
     $("btn-sair").click();
 });
 
-
+$("btn-sair").addEventListener("click", () => {
+    if (!modoDemonstracao) {
+        sessionStorage.removeItem("sentinela_analista_email");
+        sessionStorage.removeItem("sentinela_analista_nome");
+    }
+});
 
 const temaSalvo = localStorage.getItem("sentinela_analista_tema");
 
 aplicarTema(temaSalvo === "dark" ? "dark" : "light");
 
 carregarPerfil();
-
-window.matchMedia("(min-width: 1100px)").addEventListener("change", fecharPaineis);
-document.addEventListener("click", e => { if (!$("menu-completo").hidden && !$("menu-completo").contains(e.target) && !$("btn-menu").contains(e.target) && !$("btn-mais").contains(e.target)) fecharPaineis(); });
-
-window.addEventListener("pageshow", () => {
-    if (!sessionStorage.getItem("sentinela_analista_token")) {
-        window.location.replace("login.html");
-    }
-});
