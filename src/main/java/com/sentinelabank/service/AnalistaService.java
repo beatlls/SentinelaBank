@@ -9,9 +9,10 @@ import com.sentinelabank.exception.ConflitoException;
 import com.sentinelabank.exception.RegraNegocioException;
 import com.sentinelabank.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
@@ -22,11 +23,16 @@ public class AnalistaService {
 
     private final UsuarioRepository usuarios;
     private final PasswordEncoder senhas;
+    private final JdbcTemplate jdbc;
 
-    // O H2 embarcado pertence a um único processo. O bloqueio cobre a verificação e o commit do save.
-    public synchronized CadastroAnalistaResponse cadastrar(CadastroAnalistaRequest request, boolean provisionamento) {
-        if (provisionamento && usuarios.existsByPerfil(PerfilUsuario.ANALISTA)) {
-            throw new AcessoNegadoException("O provisionamento inicial já foi concluído. Autentique-se como analista.");
+    @Transactional
+    public CadastroAnalistaResponse cadastrar(CadastroAnalistaRequest request, boolean provisionamento) {
+        if (provisionamento) {
+            // O bloqueio de provisionamento é compartilhado entre instâncias e liberado no commit.
+            jdbc.execute("select pg_advisory_xact_lock(hashtext('sentinelabank'), hashtext('provisionamento_analista'))");
+            if (usuarios.existsByPerfil(PerfilUsuario.ANALISTA)) {
+                throw new AcessoNegadoException("O provisionamento inicial já foi concluído. Autentique-se como analista.");
+            }
         }
         String email = request.email().strip().toLowerCase(Locale.ROOT);
         if (request.senha().getBytes(StandardCharsets.UTF_8).length > 72) {
@@ -34,12 +40,7 @@ public class AnalistaService {
         }
         verificarEmailDisponivel(email);
         Usuario analista = new Usuario(request.nome().strip(), email, senhas.encode(request.senha()), PerfilUsuario.ANALISTA);
-        try {
-            analista = usuarios.save(analista);
-        } catch (DataIntegrityViolationException ex) {
-            verificarEmailDisponivel(email);
-            throw ex;
-        }
+        analista = usuarios.save(analista);
         return new CadastroAnalistaResponse(analista.getId(), analista.getNome(), analista.getEmail(), analista.getPerfil());
     }
 

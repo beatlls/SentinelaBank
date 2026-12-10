@@ -37,12 +37,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(properties = {
         "SENTINELA_JWT_SECRET=c2VncmVkby1maWN0aWNpby1hcGVuYXMtcGFyYS10ZXN0ZXM=",
-        "spring.datasource.url=jdbc:h2:mem:ml-integracao-teste",
         "sentinela.ml.habilitado=true",
         "sentinela.ml.intervalo-ms=3600000"
 })
 @Import(DadosTeste.class)
-class IntegracaoMlTest {
+class IntegracaoMlTest extends BancoPostgresTeste {
 
     private static final AtomicInteger modo = new AtomicInteger(503);
     private static final AtomicReference<String> pedidoTransacao = new AtomicReference<>();

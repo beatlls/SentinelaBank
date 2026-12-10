@@ -10,12 +10,14 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "usuario")
+@Table(name = "usuario", uniqueConstraints = @UniqueConstraint(name = Usuario.UK_EMAIL, columnNames = "email"))
 @Getter
 @Setter
 @NoArgsConstructor
 @Schema(description = "Usuário lojista ou analista")
 public class Usuario {
+
+    public static final String UK_EMAIL = "uk_usuario_email";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -30,7 +32,7 @@ public class Usuario {
     @NotBlank
     @Email
     @Size(max = 150)
-    @Column(nullable = false, unique = true, length = 150)
+    @Column(nullable = false, length = 150)
     private String email;
 
     @NotBlank

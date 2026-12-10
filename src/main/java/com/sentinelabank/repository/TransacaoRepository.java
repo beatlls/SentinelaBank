@@ -50,8 +50,8 @@ public interface TransacaoRepository extends JpaRepository<Transacao, Long>, Jpa
                    t.classificacao as classificacao, count(t) as quantidade, sum(t.valor) as valor
             from Transacao t
             where t.conta.id in :contas
-                and (:inicio is null or t.dataHora >= :inicio)
-                and (:fimExclusivo is null or t.dataHora < :fimExclusivo)
+                and (cast(:inicio as LocalDateTime) is null or t.dataHora >= :inicio)
+                and (cast(:fimExclusivo as LocalDateTime) is null or t.dataHora < :fimExclusivo)
             group by t.conta.id, cast(t.dataHora as LocalDate), t.classificacao
             """)
     List<IndicadorDiario> indicadores(Set<Long> contas, LocalDateTime inicio, LocalDateTime fimExclusivo);
@@ -60,8 +60,8 @@ public interface TransacaoRepository extends JpaRepository<Transacao, Long>, Jpa
             select t.conta.id as contaId, t.identificadorCartao as cartao, count(t) as quantidade
             from Transacao t
             where t.conta.id in :contas
-                and (:inicio is null or t.dataHora >= :inicio)
-                and (:fimExclusivo is null or t.dataHora < :fimExclusivo)
+                and (cast(:inicio as LocalDateTime) is null or t.dataHora >= :inicio)
+                and (cast(:fimExclusivo as LocalDateTime) is null or t.dataHora < :fimExclusivo)
                 and t.classificacao = :classificacao
                 and t.identificadorCartao is not null and trim(t.identificadorCartao) <> ''
             group by t.conta.id, t.identificadorCartao

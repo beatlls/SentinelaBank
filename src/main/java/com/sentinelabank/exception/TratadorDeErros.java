@@ -1,8 +1,9 @@
 package com.sentinelabank.exception;
 
 import com.sentinelabank.entity.Conta;
+import com.sentinelabank.entity.Usuario;
 import lombok.extern.slf4j.Slf4j;
-import org.hibernate.exception.ConstraintViolationException;
+import org.postgresql.util.PSQLException;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
@@ -22,23 +23,24 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import tools.jackson.databind.exc.InvalidFormatException;
 
 import java.util.Arrays;
-import java.util.regex.Pattern;
 import java.util.Objects;
 
 @Slf4j
 @RestControllerAdvice
 public class TratadorDeErros extends ResponseEntityExceptionHandler {
 
-    private static final Pattern RESTRICAO_DOCUMENTO = Pattern.compile(
-            "(?:^|\\.)" + Conta.UK_DOCUMENTO + "(?:_index_\\w+)?$", Pattern.CASE_INSENSITIVE);
-
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErroResposta> violacaoDeIntegridade(DataIntegrityViolationException ex) {
         for (Throwable causa = ex; causa != null; causa = causa.getCause()) {
-            if (causa instanceof ConstraintViolationException violacao
-                    && violacao.getConstraintName() != null
-                    && RESTRICAO_DOCUMENTO.matcher(violacao.getConstraintName()).find()) {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body(conflito(new DocumentoEmUsoException()));
+            if (causa instanceof PSQLException violacao && violacao.getServerErrorMessage() != null) {
+                String restricao = violacao.getServerErrorMessage().getConstraint();
+                if (Conta.UK_DOCUMENTO.equals(restricao)) {
+                    return ResponseEntity.status(HttpStatus.CONFLICT).body(conflito(new DocumentoEmUsoException()));
+                }
+                if (Usuario.UK_EMAIL.equals(restricao)) {
+                    return ResponseEntity.status(HttpStatus.CONFLICT)
+                            .body(new ErroResposta("Já existe um usuário cadastrado com esse e-mail."));
+                }
             }
         }
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(erroInterno(ex));

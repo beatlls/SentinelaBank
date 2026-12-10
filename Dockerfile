@@ -27,7 +27,6 @@ COPY docker/start.py /app/docker/start.py
 ENV SERVER_ADDRESS=0.0.0.0 \
     SENTINELA_ML_URL=http://127.0.0.1:8000 \
     SENTINELA_ML_HABILITADO=true \
-    SPRING_DATASOURCE_URL=jdbc:h2:file:/app/dados/sentinelabank \
     SPRING_JPA_SHOW_SQL=false \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
@@ -35,4 +34,5 @@ ENV SERVER_ADDRESS=0.0.0.0 \
     OMP_NUM_THREADS=1
 
 EXPOSE 10000
+USER sentinela
 CMD ["/opt/venv/bin/python", "/app/docker/start.py"]
