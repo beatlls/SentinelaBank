@@ -1,23 +1,44 @@
+/* =========================================
+   SENTINELABANK - LOGIN DO ANALISTA
+   ========================================= */
+
 const formulario = document.getElementById("form-login");
+
 const campoEmail = document.getElementById("email");
+
 const campoSenha = document.getElementById("senha");
+
 const botaoLogin = document.getElementById("btn-login");
+
 const textoBotao = document.getElementById("texto-botao");
+
 const botaoSenha = document.getElementById("mostrar-senha");
+
 const mensagemErro = document.getElementById("mensagem-erro");
+
 const textoErro = document.getElementById("texto-erro");
 
+
+/* 1. ATUALIZAR ÍCONES */
+
 function atualizarIcones() {
+
     if (window.lucide) {
+
         lucide.createIcons({
             attrs: {
                 "aria-hidden": "true"
             }
         });
+
     }
 }
 
+
+/* 2. MOSTRAR OU OCULTAR SENHA */
+
 botaoSenha.addEventListener("click", () => {
+
     const mostrar = campoSenha.type === "password";
 
     campoSenha.type = mostrar ? "text" : "password";
@@ -37,25 +58,43 @@ botaoSenha.addEventListener("click", () => {
         : '<i data-lucide="eye"></i>';
 
     atualizarIcones();
+
 });
 
+
+/* 3. EXIBIR MENSAGEM DE ERRO */
+
 function exibirErro(mensagem) {
+
     textoErro.textContent = mensagem;
+
     mensagemErro.hidden = false;
+
 }
 
 function limparErro() {
+
     mensagemErro.hidden = true;
+
     textoErro.textContent = "";
+
 }
 
 campoEmail.addEventListener("input", limparErro);
+
 campoSenha.addEventListener("input", limparErro);
 
+
+/* 4. ESTADO DE CARREGAMENTO */
+
 function carregando(estado) {
+
     botaoLogin.disabled = estado;
+
     campoEmail.disabled = estado;
+
     campoSenha.disabled = estado;
+
     botaoSenha.disabled = estado;
 
     textoBotao.textContent = estado
@@ -66,74 +105,56 @@ function carregando(estado) {
         "aria-busy",
         String(estado)
     );
+
 }
 
-function decodificarToken(token) {
-    try {
-        const partes = token.split(".");
 
-        if (partes.length !== 3) {
-            throw new Error();
-        }
-
-        const base64 = partes[1]
-            .replace(/-/g, "+")
-            .replace(/_/g, "/");
-
-        const preenchido = base64.padEnd(
-            Math.ceil(base64.length / 4) * 4,
-            "="
-        );
-
-        const bytes = Uint8Array.from(
-            atob(preenchido),
-            caractere => caractere.charCodeAt(0)
-        );
-
-        return JSON.parse(
-            new TextDecoder().decode(bytes)
-        );
-
-    } catch {
-        throw new Error("Token de acesso inválido.");
-    }
-}
+/* 5. REALIZAR LOGIN */
 
 formulario.addEventListener("submit", async evento => {
+
     evento.preventDefault();
 
     limparErro();
 
     const email = campoEmail.value.trim();
+
     const senha = campoSenha.value;
 
     if (!email || !senha) {
+
         exibirErro("Informe seu e-mail e sua senha.");
+
         return;
+
     }
 
     carregando(true);
 
     try {
+
         const resultado = await API.login(email, senha);
 
-        const dadosToken = decodificarToken(resultado.token);
+        // Validação visual do perfil.
+        // A autorização real deve ser feita pelo backend.
 
-        if (dadosToken.perfil !== "ANALISTA") {
+        const perfil = resultado.perfil
+            ?? resultado.usuario?.perfil
+            ?? resultado.analista?.perfil;
+
+        if (perfil !== "ANALISTA") {
+
+            API.logout();
+
             throw new Error(
-                "Acesso exclusivo para analistas."
+                "Não foi possível confirmar o perfil de analista."
             );
+
         }
 
-        if (!dadosToken.exp ||
-            dadosToken.exp * 1000 <= Date.now()) {
-            throw new Error(
-                "Token de acesso expirado."
-            );
-        }
-
-        const nome = dadosToken.nome
-            ?? resultado.nome
+        const nome = resultado.nome
+            ?? resultado.usuario?.nome
+            ?? resultado.analista?.nome
             ?? "Analista";
 
         sessionStorage.setItem(
@@ -141,31 +162,25 @@ formulario.addEventListener("submit", async evento => {
             nome
         );
 
-        sessionStorage.setItem(
-            "sentinela_analista_email",
-            dadosToken.sub || email
-        );
-
         window.location.replace("index.html");
 
     } catch (erro) {
+
         API.logout();
-
-        sessionStorage.removeItem(
-            "sentinela_analista_nome"
-        );
-
-        sessionStorage.removeItem(
-            "sentinela_analista_email"
-        );
 
         exibirErro(
             erro.message || "Não foi possível realizar o login."
         );
 
     } finally {
+
         carregando(false);
+
     }
+
 });
+
+
+/* 6. INICIALIZAÇÃO */
 
 atualizarIcones();

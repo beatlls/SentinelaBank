@@ -1,54 +1,87 @@
+/* =========================================
+   SENTINELABANK - PORTAL DO ANALISTA
+   DESIGN SYSTEM
+   ========================================= */
+
 @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap');
 
+
+/* 1. VARIÁVEIS DO DESIGN SYSTEM */
+
 :root {
+
+    /* Cores principais */
+
     --pink-darken: #80064C;
     --pink-dark: #B2086A;
     --pink-normal: #F50B91;
     --pink-light: #FFD1EA;
+
+    /* Cores complementares */
 
     --peach-darken: #80492D;
     --peach-dark: #B2673E;
     --peach-normal: #F58D56;
     --peach-light: #FEE7DA;
 
+    /* Tons de cinza */
+
     --grey-600: #382E33;
     --grey-500: #53454D;
     --grey-400: #6E5D66;
     --grey-300: #86777F;
 
+    /* Tons claros */
+
     --white-dark: #F2E4EF;
     --white-normal: #F8ECF6;
     --white-light: #FFF2F9;
+
+    /* Tons escuros */
 
     --black-dark: #0A0909;
     --black-normal: #141213;
     --black-light: #1C1A1B;
     --black-lighten: #262425;
 
+    /* Status de sucesso */
+
     --success-content: #1F6B52;
     --success-surface: #E7F4EE;
     --success-dark-content: #8AD1B4;
     --success-dark-surface: #173A2D;
+
+    /* Status de aviso */
 
     --warning-content: #7A5D0C;
     --warning-surface: #FFF1D6;
     --warning-dark-content: #F6C970;
     --warning-dark-surface: #493410;
 
+    /* Status de erro */
+
     --error-content: #C2001A;
     --error-surface: #FBEAEC;
     --error-dark-content: #F3A0AA;
     --error-dark-surface: #4A2027;
+
+    /* Status de informação */
 
     --info-content: #315F8F;
     --info-surface: #EAF2FA;
     --info-dark-content: #9AC8F3;
     --info-dark-surface: #1A334B;
 
+    /* Cancelamento */
+
     --cancel-content: #141213;
     --cancel-surface: #F2E4EF;
 
-    --font-family-base: "Atkinson Hyperlegible Next", Arial, sans-serif;
+
+    /* 2. TIPOGRAFIA */
+
+    --font-family-base: "Atkinson Hyperlegible Next",
+    Arial, sans-serif;
 
     --font-size-caption: 0.75rem;
     --font-size-body-small: 0.875rem;
@@ -73,6 +106,9 @@
     --font-line-height-label-large: 1.375rem;
     --font-letter-spacing-default: 0;
 
+
+    /* 3. ESPAÇAMENTOS */
+
     --esp-1: 0.25rem;
     --esp-2: 0.5rem;
     --esp-3: 1rem;
@@ -86,6 +122,9 @@
     --margem: clamp(1rem, 4vw, 2rem);
     --gutter: clamp(1rem, 0.5rem + 1.5vw, 1.5rem);
 
+
+    /* 4. CANTOS E SOMBRAS */
+
     --raio-p: 0.5rem;
     --raio-m: 0.75rem;
     --raio-g: 1rem;
@@ -93,6 +132,9 @@
 
     --sombra-1: 0 1px 2px rgba(31, 26, 29, 0.08);
     --sombra-2: 0 8px 24px rgba(31, 26, 29, 0.12);
+
+
+    /* 5. MEDIDAS DOS COMPONENTES */
 
     --layout-button-min-height: 3rem;
     --layout-button-padding-x: 1.25rem;
@@ -106,49 +148,12 @@
     --header-height: 4rem;
     --bottom-nav-height: 4.5rem;
 
-    --content-max-width: none;
+    --content-max-width: 75rem;
     --touch-target: 3rem;
 }
 
-html[data-theme="dark"] {
-    color-scheme: dark;
 
-    --white-normal: #141213;
-    --white-light: #1C1A1B;
-    --white-dark: #382E33;
-
-    --black-normal: #FFF2F9;
-
-    --grey-600: #E4D5DF;
-    --grey-500: #C8B7C2;
-    --grey-400: #B5A3AE;
-    --grey-300: #86777F;
-
-    --pink-dark: #FF85C5;
-    --pink-darken: #FFD1EA;
-    --pink-light: #492139;
-
-    --peach-light: #493126;
-    --peach-darken: #FFD1B8;
-
-    --success-content: #8AD1B4;
-    --success-surface: #173A2D;
-
-    --error-content: #F3A0AA;
-    --error-surface: #4A2027;
-
-    --warning-content: #F6C970;
-    --warning-surface: #493410;
-
-    --info-content: #9AC8F3;
-    --info-surface: #1A334B;
-
-    --cancel-content: #FFF2F9;
-    --cancel-surface: #382E33;
-
-    --sombra-1: 0 1px 2px rgba(0, 0, 0, 0.25);
-    --sombra-2: 0 8px 24px rgba(0, 0, 0, 0.35);
-}
+/* 6. CONFIGURAÇÕES GERAIS */
 
 *,
 *::before,
@@ -166,9 +171,11 @@ body {
     margin: 0;
     min-height: 100vh;
     min-height: 100dvh;
+
     font-family: var(--font-family-base);
     font-size: var(--font-size-body);
     line-height: 1.5;
+
     background: var(--white-normal);
     color: var(--black-normal);
 }
@@ -216,6 +223,9 @@ a:hover {
     color: var(--pink-darken);
 }
 
+
+/* 7. ACESSIBILIDADE */
+
 :focus-visible {
     outline: 2px solid var(--pink-normal);
     outline-offset: 2px;
@@ -238,15 +248,21 @@ a:hover {
     top: 0;
     left: 1rem;
     z-index: 2000;
+
     padding: 0.75rem 1rem;
+
     background: var(--pink-dark);
     color: var(--white-light);
+
     transform: translateY(-150%);
 }
 
 .skip-link:focus {
     transform: translateY(0);
 }
+
+
+/* 8. ESTILOS DE TEXTO */
 
 h1,
 h2,
@@ -317,6 +333,9 @@ h3 {
     font-size: var(--font-size-amount-large);
 }
 
+
+/* 9. ESTRUTURA PRINCIPAL */
+
 .app-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -330,25 +349,18 @@ h3 {
 .main-content {
     width: 100%;
     max-width: var(--content-max-width);
-    min-width: 0;
-    margin-inline: 0;
+
+    margin-inline: auto;
+
     padding-top: var(--esp-4);
     padding-left: calc(var(--margem) + env(safe-area-inset-left));
     padding-right: calc(var(--margem) + env(safe-area-inset-right));
+
     padding-bottom: calc(
             var(--bottom-nav-height) +
             var(--esp-4) +
             env(safe-area-inset-bottom)
     );
-}
-
-.main-content:focus {
-    outline: none;
-}
-
-.page {
-    width: 100%;
-    min-width: 0;
 }
 
 .page-header {
@@ -371,14 +383,20 @@ h3 {
     margin-bottom: var(--esp-3);
 }
 
+
+/* 10. CABEÇALHO */
+
 .topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: var(--esp-2);
+
     min-height: var(--header-height);
+
     padding: var(--esp-2) var(--margem);
+
     background: var(--white-light);
     box-shadow: var(--sombra-1);
 }
@@ -394,10 +412,13 @@ h3 {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+
     min-width: var(--touch-target);
     min-height: var(--touch-target);
+
     border: none;
     border-radius: var(--raio-m);
+
     background: transparent;
     color: var(--black-normal);
 }
@@ -415,13 +436,20 @@ h3 {
     display: flex;
     align-items: center;
     justify-content: center;
+
     width: 3rem;
     height: 3rem;
+
     border-radius: var(--raio-total);
+
     background: var(--pink-light);
     color: var(--pink-dark);
+
     font-weight: var(--font-weight-bold);
 }
+
+
+/* 11. MENU DE NAVEGAÇÃO */
 
 .sidebar {
     display: none;
@@ -434,49 +462,14 @@ h3 {
     font-weight: var(--font-weight-bold);
 }
 
-.marca {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 3rem;
-    color: var(--pink-dark);
-    font-family: var(--font-family-base);
-    font-weight: 600;
-    text-decoration: none;
-    background: transparent;
-    line-height: 1.25;
-}
-
-.marca svg {
-    width: 3rem;
-    height: 3rem;
-    flex-shrink: 0;
-}
-
-.marca--grande {
-    font-size: 1.75rem;
-}
-
-.marca-sidebar {
-    font-size: 1.25rem;
-    margin-bottom: 0.5rem;
-}
-
-.marca-sidebar svg {
-    width: 2.5rem;
-    height: 2.5rem;
-}
-
-html[data-theme="dark"] .marca svg path[stroke] {
-    stroke: #141213;
-}
-
 .nav-list {
     display: flex;
     flex-direction: column;
     gap: var(--esp-2);
+
     padding: 0;
     margin: 0;
+
     list-style: none;
 }
 
@@ -484,12 +477,17 @@ html[data-theme="dark"] .marca svg path[stroke] {
     display: flex;
     align-items: center;
     gap: var(--esp-2);
+
     min-height: var(--touch-target);
+
     padding: var(--esp-2) var(--esp-3);
+
     border: none;
     border-radius: var(--raio-m);
+
     background: transparent;
     color: var(--grey-600);
+
     text-decoration: none;
     font-weight: var(--font-weight-medium);
 }
@@ -516,13 +514,17 @@ html[data-theme="dark"] .marca svg path[stroke] {
     left: 0;
     right: 0;
     z-index: 100;
+
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
+
     min-height: var(--bottom-nav-height);
+
     padding: var(--esp-1);
     padding-bottom: calc(
             var(--esp-1) + env(safe-area-inset-bottom)
     );
+
     background: var(--white-light);
     box-shadow: var(--sombra-2);
 }
@@ -531,25 +533,35 @@ html[data-theme="dark"] .marca svg path[stroke] {
     flex-direction: column;
     justify-content: center;
     text-align: center;
+
     padding: var(--esp-1);
     font-size: var(--font-size-caption);
 }
+
+
+/* 12. BOTÕES */
 
 .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: var(--esp-2);
+
     min-height: var(--layout-button-min-height);
+
     padding: var(--layout-button-padding-y)
     var(--layout-button-padding-x);
+
     border: 1px solid transparent;
     border-radius: var(--component-button-radius);
+
     font-size: var(--font-size-label-large);
     font-weight: var(--font-weight-medium);
     line-height: var(--font-line-height-label-large);
+
     text-align: center;
     text-decoration: none;
+
     transition: background-color 150ms ease;
 }
 
@@ -594,7 +606,6 @@ html[data-theme="dark"] .marca svg path[stroke] {
 
 .btn-danger:hover:not(:disabled) {
     background: #990015;
-    color: #FFF2F9;
 }
 
 .btn:disabled {
@@ -613,15 +624,8 @@ html[data-theme="dark"] .marca svg path[stroke] {
     gap: var(--esp-2);
 }
 
-html[data-theme="dark"] .btn-primary:not(:disabled) {
-    background: #B2086A;
-    color: #FFF2F9;
-}
 
-html[data-theme="dark"] .btn-primary:hover:not(:disabled) {
-    background: #80064C;
-    color: #FFF2F9;
-}
+/* 13. GRID E CARDS */
 
 .grid {
     display: grid;
@@ -637,7 +641,9 @@ html[data-theme="dark"] .btn-primary:hover:not(:disabled) {
 
 .card {
     min-width: 0;
+
     padding: var(--esp-card);
+
     background: var(--white-light);
     border-radius: var(--raio-m);
     box-shadow: var(--sombra-1);
@@ -671,9 +677,12 @@ html[data-theme="dark"] .btn-primary:hover:not(:disabled) {
     display: flex;
     flex-direction: column;
     gap: var(--esp-3);
+
     padding: var(--esp-card);
+
     background: var(--peach-light);
     color: var(--peach-darken);
+
     border-radius: var(--raio-g);
 }
 
@@ -683,14 +692,21 @@ html[data-theme="dark"] .btn-primary:hover:not(:disabled) {
     gap: var(--esp-3);
 }
 
+
+/* 14. BADGES DE STATUS */
+
 .status-badge {
     display: inline-flex;
     align-items: center;
     gap: var(--esp-1);
+
     width: fit-content;
     min-height: 1.75rem;
+
     padding: 0.25rem 0.5rem;
+
     border-radius: var(--raio-p);
+
     font-size: var(--font-size-label-medium);
     font-weight: var(--font-weight-medium);
     line-height: 1.25rem;
@@ -722,8 +738,12 @@ html[data-theme="dark"] .btn-primary:hover:not(:disabled) {
     color: var(--info-content);
 }
 
+
+/* 15. TABELAS E LISTAS */
+
 .table-container {
     min-width: 0;
+
     background: var(--white-light);
     border-radius: var(--raio-m);
     box-shadow: var(--sombra-1);
@@ -771,7 +791,9 @@ html[data-theme="dark"] .btn-primary:hover:not(:disabled) {
     display: flex;
     flex-direction: column;
     gap: var(--esp-2);
+
     padding: var(--esp-3);
+
     background: var(--white-light);
     border-radius: var(--raio-m);
     box-shadow: var(--sombra-1);
@@ -791,10 +813,14 @@ html[data-theme="dark"] .btn-primary:hover:not(:disabled) {
     font-size: var(--font-size-body-small);
 }
 
+
+/* 16. FORMULÁRIOS */
+
 .form-group {
     display: flex;
     flex-direction: column;
     gap: var(--esp-2);
+
     margin-bottom: var(--esp-3);
 }
 
@@ -808,11 +834,15 @@ html[data-theme="dark"] .btn-primary:hover:not(:disabled) {
     width: 100%;
     min-width: 0;
     min-height: 3rem;
+
     padding: 0.75rem;
+
     background: var(--white-light);
     color: var(--black-normal);
+
     border: 1px solid var(--grey-300);
     border-radius: var(--raio-p);
+
     font-size: 1rem;
 }
 
@@ -874,8 +904,10 @@ textarea.form-control {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+
     min-width: var(--touch-target);
     min-height: var(--touch-target);
+
     cursor: pointer;
 }
 
@@ -891,6 +923,7 @@ input[type="checkbox"] {
     flex-wrap: wrap;
     align-items: flex-end;
     gap: var(--esp-3);
+
     margin-bottom: var(--esp-4);
 }
 
@@ -898,6 +931,9 @@ input[type="checkbox"] {
     flex: 1 1 10rem;
     margin: 0;
 }
+
+
+/* 17. ALERTAS E NOTIFICAÇÕES */
 
 .notification-button {
     position: relative;
@@ -907,15 +943,21 @@ input[type="checkbox"] {
     position: absolute;
     top: 0;
     right: 0;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     min-width: 1.25rem;
     min-height: 1.25rem;
+
     padding: 0.125rem 0.25rem;
-    background: #C2001A;
-    color: #FFF2F9;
+
+    background: var(--error-content);
+    color: var(--white-light);
+
     border-radius: var(--raio-total);
+
     font-size: var(--font-size-caption);
     font-weight: var(--font-weight-bold);
 }
@@ -925,10 +967,14 @@ input[type="checkbox"] {
     top: var(--header-height);
     right: var(--esp-3);
     z-index: 200;
+
     width: min(24rem, calc(100% - 2rem));
+
     max-height: 70dvh;
     overflow-y: auto;
+
     padding: var(--esp-3);
+
     background: var(--white-light);
     border-radius: var(--raio-m);
     box-shadow: var(--sombra-2);
@@ -938,6 +984,7 @@ input[type="checkbox"] {
     display: flex;
     flex-direction: column;
     gap: var(--esp-1);
+
     padding: var(--esp-3);
     border-radius: var(--raio-p);
 }
@@ -951,13 +998,18 @@ input[type="checkbox"] {
     color: var(--grey-600);
 }
 
+
+/* 18. MODAIS */
+
 .modal-overlay {
     position: fixed;
     inset: 0;
     z-index: 1000;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     background: rgba(10, 9, 9, 0.5);
 }
 
@@ -965,11 +1017,15 @@ input[type="checkbox"] {
     display: flex;
     flex-direction: column;
     gap: var(--esp-4);
+
     width: 100%;
     min-height: 100dvh;
     max-height: 100dvh;
+
     overflow-y: auto;
+
     padding: var(--esp-card);
+
     background: var(--white-light);
 }
 
@@ -990,16 +1046,22 @@ input[type="checkbox"] {
     margin-top: auto;
 }
 
+
+/* 19. TOASTS */
+
 .toast-container {
     position: fixed;
     left: var(--esp-3);
     right: var(--esp-3);
+
     bottom: calc(
             var(--bottom-nav-height) +
             var(--esp-3) +
             env(safe-area-inset-bottom)
     );
+
     z-index: 1500;
+
     display: flex;
     flex-direction: column;
     gap: var(--esp-2);
@@ -1009,9 +1071,12 @@ input[type="checkbox"] {
     display: flex;
     align-items: center;
     gap: var(--esp-2);
+
     padding: var(--esp-3);
+
     background: var(--black-light);
-    color: #FFF2F9;
+    color: var(--white-light);
+
     border-radius: var(--raio-m);
     box-shadow: var(--sombra-2);
 }
@@ -1048,6 +1113,9 @@ input[type="checkbox"] {
     color: var(--info-dark-content);
 }
 
+
+/* 20. ESTADOS DAS LISTAS */
+
 .empty-state,
 .error-state {
     display: flex;
@@ -1055,8 +1123,10 @@ input[type="checkbox"] {
     align-items: center;
     justify-content: center;
     gap: var(--esp-3);
+
     min-height: 12rem;
     padding: var(--esp-4);
+
     text-align: center;
 }
 
@@ -1095,190 +1165,21 @@ input[type="checkbox"] {
     }
 }
 
-.profile-wrapper {
-    position: relative;
-}
 
-.profile-button {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.25rem 0.5rem;
-    min-height: 3rem;
-    border: none;
-    border-radius: var(--raio-m);
-    background: transparent;
-    color: var(--black-normal);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-}
-
-.profile-button:hover {
-    background: var(--white-dark);
-}
-
-.profile-information {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-}
-
-.profile-panel {
-    position: absolute;
-    top: calc(100% + 0.75rem);
-    right: 0;
-    z-index: 100;
-    width: 20rem;
-    max-width: calc(100vw - 2rem);
-    padding: 1.5rem;
-    background: var(--white-light);
-    border: 1px solid var(--white-dark);
-    border-radius: var(--raio-g);
-    box-shadow: var(--sombra-2);
-}
-
-.profile-panel-header {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-bottom: 1rem;
-}
-
-.profile-panel-header .avatar {
-    width: 3.5rem;
-    height: 3.5rem;
-    flex-shrink: 0;
-    font-size: 1.5rem;
-}
-
-.profile-panel h3 {
-    margin-bottom: 0.25rem;
-}
-
-.profile-email {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 1rem 0;
-    border-top: 1px solid var(--white-dark);
-    border-bottom: 1px solid var(--white-dark);
-    overflow-wrap: anywhere;
-}
-
-.profile-email svg {
-    width: 1.25rem;
-    height: 1.25rem;
-    flex-shrink: 0;
-}
-
-.profile-logout {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    width: 100%;
-    margin-top: 1rem;
-    padding: 0.75rem;
-    min-height: 3rem;
-    background: transparent;
-    border: none;
-    border-radius: var(--raio-p);
-    color: var(--pink-dark);
-    font: inherit;
-    cursor: pointer;
-}
-
-.profile-logout:hover {
-    background: var(--pink-light);
-}
-
-#page-assistente {
-    width: 100%;
-    max-width: none;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-}
-
-#page-assistente .page-header {
-    margin-bottom: 1rem;
-}
-
-.assistente-apresentacao {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 1.5rem;
-    width: 100%;
-    margin: 0 0 1rem;
-    padding: 1.5rem;
-    background: var(--peach-light);
-    color: var(--peach-darken);
-    border-radius: var(--raio-g);
-    text-align: left;
-}
-
-.assistente-mascote {
-    display: block;
-    width: 140px;
-    height: auto;
-    flex-shrink: 0;
-    object-fit: contain;
-    background: transparent;
-    border: none;
-    border-radius: 0;
-    mix-blend-mode: normal;
-}
-
-.assistente-texto {
-    flex: 1;
-    min-width: 0;
-    text-align: left;
-}
-
-.assistente-texto h2 {
-    font-size: 1.125rem;
-    margin: 0 0 0.5rem;
-}
-
-.assistente-texto p {
-    max-width: none;
-    margin: 0;
-    line-height: 1.5;
-    color: var(--black-normal);
-}
-
-.assistente-chat {
-    width: 100%;
-    max-width: none;
-    min-height: 0;
-    height: auto;
-    margin: 0;
-    padding: 1.5rem;
-    background: var(--white-light);
-    border-radius: var(--raio-g);
-}
+/* 21. CHAT DA ASSISTENTE */
 
 .chat-messages {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    min-height: 0;
-    height: auto;
-    padding: 0;
-    margin: 0 0 1rem;
-}
+    gap: var(--esp-3);
 
-.chat-messages:empty {
-    display: none;
-    margin: 0;
-    padding: 0;
+    padding: var(--esp-3);
 }
 
 .chat-message {
     max-width: 85%;
-    padding: 0.75rem 1rem;
+    padding: var(--esp-3);
+
     border-radius: var(--raio-m);
     overflow-wrap: anywhere;
 }
@@ -1286,80 +1187,47 @@ input[type="checkbox"] {
 .chat-message.user {
     align-self: flex-end;
     background: var(--pink-light);
-    color: var(--black-normal);
 }
 
 .chat-message.assistant {
     align-self: flex-start;
-    background: var(--white-dark);
-    color: var(--black-normal);
+    background: var(--white-light);
 }
 
 .chat-input {
     display: flex;
-    align-items: center;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    width: 100%;
-    margin: 0;
+    gap: var(--esp-2);
 }
 
 .chat-input .form-control {
     flex: 1 1 12rem;
-    min-width: 0;
-    width: auto;
-}
-
-.chat-input .btn {
-    flex-shrink: 0;
 }
 
 .chat-suggestions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-2);
 }
 
 .chip {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 0.5rem;
-    width: 100%;
     min-height: var(--touch-target);
-    padding: 0.75rem 1rem;
-    text-align: left;
-    white-space: normal;
-    background: var(--white-light);
-    color: var(--pink-dark);
+
+    padding: var(--esp-1) var(--esp-2);
+
     border: 1px solid var(--pink-dark);
     border-radius: var(--raio-p);
-    transition: background-color 150ms ease;
+
+    background: var(--white-light);
+    color: var(--pink-dark);
 }
 
 .chip:hover {
     background: var(--pink-light);
 }
 
-.chip svg {
-    width: 18px;
-    height: 18px;
-    flex-shrink: 0;
-}
 
-.assistente-aviso {
-    width: 100%;
-    max-width: none;
-    margin-top: 1.5rem;
-    text-align: center;
-    color: var(--grey-500);
-}
-
-#chat-digitando {
-    margin-bottom: 0.75rem;
-    color: var(--grey-500);
-}
+/* 22. RESPONSIVIDADE - CELULAR */
 
 @media (width < 37.5em) and (orientation: portrait) {
 
@@ -1394,6 +1262,7 @@ input[type="checkbox"] {
         flex-wrap: wrap;
         justify-content: space-between;
         gap: var(--esp-2);
+
         height: auto;
         padding: var(--esp-2) 0;
         border: none;
@@ -1406,67 +1275,8 @@ input[type="checkbox"] {
     }
 }
 
-@media (max-width: 37.5em) {
 
-    .profile-button {
-        gap: 0.25rem;
-    }
-
-    .profile-button .profile-information {
-        display: none;
-    }
-
-    .profile-panel {
-        position: fixed;
-        top: 4.5rem;
-        right: 1rem;
-    }
-
-    .assistente-apresentacao {
-        gap: 0.75rem;
-        padding: 1rem;
-    }
-
-    .assistente-mascote {
-        width: 80px;
-    }
-
-    .assistente-texto h2 {
-        font-size: 1rem;
-    }
-
-    .assistente-texto p {
-        font-size: 0.875rem;
-    }
-
-    .assistente-chat {
-        padding: 1rem;
-    }
-
-    .chat-suggestions {
-        grid-template-columns: 1fr;
-    }
-
-    .chat-message {
-        max-width: 95%;
-    }
-
-    .chat-input .btn {
-        flex-grow: 1;
-    }
-}
-
-@media (max-width: 25em) {
-
-    .marca--grande {
-        font-size: 1.5rem;
-    }
-
-    .marca--grande svg {
-        width: 2.5rem;
-        height: 2.5rem;
-    }
-}
+/* 23. CELULAR EM PAISAGEM */
 
 @media (orientation: landscape) and (height <= 31.25em) {
 
@@ -1477,10 +1287,13 @@ input[type="checkbox"] {
     .sidebar {
         display: flex;
         flex-direction: column;
+
         position: sticky;
         top: 0;
+
         height: 100dvh;
         overflow-y: auto;
+
         padding: var(--esp-2);
     }
 
@@ -1518,6 +1331,9 @@ input[type="checkbox"] {
     }
 }
 
+
+/* 24. TABLET EM RETRATO */
+
 @media (width >= 37.5em) and (height > 31.25em) {
 
     :root {
@@ -1536,10 +1352,13 @@ input[type="checkbox"] {
     .sidebar {
         display: flex;
         flex-direction: column;
+
         position: sticky;
         top: 0;
+
         height: 100dvh;
         overflow-y: auto;
+
         padding: var(--esp-2);
     }
 
@@ -1552,6 +1371,7 @@ input[type="checkbox"] {
         flex-direction: column;
         justify-content: center;
         text-align: center;
+
         padding: var(--esp-1);
         font-size: var(--font-size-caption);
     }
@@ -1574,8 +1394,10 @@ input[type="checkbox"] {
 
     .modal {
         width: min(35rem, calc(100% - 2rem));
+
         min-height: auto;
         max-height: calc(100dvh - 2rem);
+
         border-radius: var(--raio-g);
         box-shadow: var(--sombra-2);
     }
@@ -1585,9 +1407,13 @@ input[type="checkbox"] {
         right: var(--esp-3);
         left: auto;
         bottom: auto;
+
         width: min(24rem, calc(100% - 2rem));
     }
 }
+
+
+/* 25. TABLET EM PAISAGEM */
 
 @media (width >= 64em) and (height > 31.25em) {
 
@@ -1625,31 +1451,8 @@ input[type="checkbox"] {
     }
 }
 
-@media (min-width: 37.5em) and (max-width: 79.99em),
-(orientation: landscape) and (max-height: 31.25em) {
 
-    .sidebar .marca-sidebar {
-        display: flex;
-        justify-content: center;
-    }
-
-    .sidebar .marca-sidebar span {
-        display: none;
-    }
-
-    .sidebar .marca-sidebar svg {
-        width: 2rem;
-        height: 2rem;
-    }
-
-    .sidebar-expanded .sidebar .marca-sidebar {
-        justify-content: flex-start;
-    }
-
-    .sidebar-expanded .sidebar .marca-sidebar span {
-        display: inline;
-    }
-}
+/* 26. DESKTOP */
 
 @media (width >= 80em) and (height > 31.25em) {
 
@@ -1669,6 +1472,7 @@ input[type="checkbox"] {
     .sidebar .nav-item {
         flex-direction: row;
         justify-content: flex-start;
+
         padding: var(--esp-2) var(--esp-3);
         font-size: var(--font-size-body);
     }
@@ -1677,11 +1481,13 @@ input[type="checkbox"] {
         margin-bottom: var(--esp-5);
     }
 
-    .sidebar .marca-sidebar {
-        display: flex;
-        align-items: center;
+    .main-content {
+        padding-top: var(--esp-6);
     }
 }
+
+
+/* 27. PREFERÊNCIAS DE ACESSIBILIDADE */
 
 @media (prefers-reduced-motion: reduce) {
 
