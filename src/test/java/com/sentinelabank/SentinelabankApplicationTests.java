@@ -41,9 +41,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -74,6 +76,36 @@ class SentinelabankApplicationTests {
 
 	@Test
 	void contextLoads() {
+	}
+
+	@Test
+	void liberaCorsApenasParaAsOrigensDosFrontendsSemDispensarAutenticacao() throws Exception {
+		var mvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).addFilters(securityFilter).build();
+		String lojistas = "https://meek-rugelach-2a7c22.netlify.app";
+		var origens = List.of(lojistas, "https://lingering-shape-3151.thaynlim.workers.dev",
+				"http://localhost:5500", "http://127.0.0.1:5500");
+
+		for (String origem : origens) {
+			mvc.perform(options("/auth/login")
+					.header(HttpHeaders.ORIGIN, origem)
+					.header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST")
+					.header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "content-type,authorization"))
+					.andExpect(status().isOk())
+					.andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, origem))
+					.andExpect(header().string(HttpHeaders.ACCESS_CONTROL_MAX_AGE, "3600"))
+					.andExpect(header().doesNotExist(HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS));
+		}
+
+		mvc.perform(options("/auth/login")
+				.header(HttpHeaders.ORIGIN, "https://fora-da-lista.example")
+				.header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST"))
+				.andExpect(status().isForbidden())
+				.andExpect(header().doesNotExist(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN));
+
+		mvc.perform(get("/investigacoes/1/relatorio").header(HttpHeaders.ORIGIN, lojistas))
+				.andExpect(status().isUnauthorized())
+				.andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, lojistas))
+				.andExpect(header().string(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Content-Disposition"));
 	}
 
 	@Test

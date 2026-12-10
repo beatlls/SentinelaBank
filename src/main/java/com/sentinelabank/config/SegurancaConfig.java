@@ -3,6 +3,7 @@ package com.sentinelabank.config;
 import com.sentinelabank.exception.ErroResposta;
 import com.sentinelabank.repository.UsuarioRepository;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -10,6 +11,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -28,13 +30,32 @@ import org.springframework.security.oauth2.server.resource.web.access.BearerToke
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
+import java.util.List;
 
 @Configuration(proxyBeanMethods = false)
 @EnableMethodSecurity
 public class SegurancaConfig {
+
+    @Bean
+    UrlBasedCorsConfigurationSource corsConfigurationSource(
+            @Value("${sentinela.cors.origens}") List<String> origens) {
+        var config = new CorsConfiguration();
+        config.setAllowedOrigins(origens);
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        config.setExposedHeaders(List.of("Content-Disposition"));
+        config.setAllowCredentials(false);
+        config.setMaxAge(3600L);
+
+        var source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
+    }
 
     @Bean
     PasswordEncoder passwordEncoder() {
@@ -74,10 +95,12 @@ public class SegurancaConfig {
             escreverErro(response, mapper, "Você não tem permissão para acessar este recurso.");
         };
         return http
+                .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/analista/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/saude").permitAll()
                         .requestMatchers(HttpMethod.POST, "/lojistas", "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/analistas").access(cadastroAnalista)
                         .requestMatchers("/error", "/swagger-ui.html", "/swagger-ui/**",
