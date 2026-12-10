@@ -21,6 +21,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.sentinelabank.repository.UsuarioRepository;
+import com.sentinelabank.enums.PerfilUsuario;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -65,7 +67,10 @@ public class ChatService {
 
     private final ChatClient chatClient;
 
-    public ChatService(ChatClient chatClient) {
+    private final UsuarioRepository usuarios;
+
+    public ChatService(ChatClient chatClient, UsuarioRepository usuarios) {
+        this.usuarios = usuarios;
         this.chatClient = chatClient;
     }
 
@@ -78,10 +83,22 @@ public class ChatService {
                 ? UUID.randomUUID().toString()
                 : request.conversaId();
 
-        String chaveMemoria = emailLogado + ":" + conversaId;
+        var usuario = usuarios.findByEmail(emailLogado.toLowerCase(java.util.Locale.ROOT))
+                .filter(u -> Boolean.TRUE.equals(u.getAtivo()))
+                .orElseThrow(() -> new AcessoNegadoException("Usuário não autenticado."));
+        boolean analista = usuario.possuiPerfil(PerfilUsuario.ANALISTA);
+        if (!analista && !usuario.possuiPerfil(PerfilUsuario.LOJISTA)) {
+            throw new AcessoNegadoException("Perfil não autorizado.");
+        }
+        String perfil = analista ? "ANALISTA" : "LOJISTA";
+        String chaveMemoria = emailLogado + ":" + perfil + ":" + conversaId;
 
         try {
             String resposta = chatClient.prompt()
+                    .system("Você é a Sensen do SentinelaBank. Perfil autenticado: " + perfil
+                            + ". Responda em português, use ferramentas para dados reais, nunca invente dados. "
+                            + "Não peça senhas, tokens ou cartões completos. Não execute alterações. "
+                            + (analista ? "Use ferramentas do analista para contas, transações, alertas e investigações. Diferencie suspeita de golpe confirmado e MODELO de SIMULACAO." : "Use apenas ferramentas da própria conta do lojista."))
                     .user(request.mensagem())
                     .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, chaveMemoria))
                     .advisors(LIMPAR_REASONING_GROQ)
