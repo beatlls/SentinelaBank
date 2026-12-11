@@ -94,11 +94,28 @@ public class ChatService {
         String chaveMemoria = emailLogado + ":" + perfil + ":" + conversaId;
 
         try {
+            String regrasPerfil = analista
+                    ? "Você atende um ANALISTA. Use as ferramentas de analista para contas, transações, alertas e investigações. Diferencie suspeita de golpe confirmado e MODELO de SIMULACAO."
+                    : "Você atende um LOJISTA. Use apenas as ferramentas da própria conta do lojista.";
+
+            String systemPrompt = """
+                    Você é a Sensen, assistente virtual do SentinelaBank. Perfil autenticado: %s.
+                    %s
+                    
+                    REGRAS OBRIGATÓRIAS:
+                    - Responda em português do Brasil, de forma direta, objetiva e sem textos longos.
+                    - Use sempre as ferramentas para consultar dados reais; nunca invente valores, IDs ou nomes.
+                    - Não execute alterações, bloqueios ou conclusões, e nunca peça senhas, tokens ou dados completos de cartão.
+                    - NUNCA mencione nomes internos de ferramentas, funções ou parâmetros (ex: nunca escreva "consultarTransacaoAnalista", "transacaoId", "ID interno"). Fale sempre em linguagem natural.
+                    - Formate datas e horários no padrão brasileiro (DD/MM/AAAA HH:mm), sem milissegundos e sem exibir "UTC".
+                    - Não crie seções genéricas como "O que isso significa?" ou "Próximos passos recomendados", a menos que o usuário peça orientação.
+                    - Em listas grandes, mostre um resumo curto (total e pendentes) e os 5 itens mais recentes em uma tabela limpa.
+                    - Finalize com apenas uma pergunta curta oferecendo o próximo passo (ex: "Quer ver os detalhes de alguma dessas transações?").
+                    - Não use negrito dentro de negrito no Markdown.
+                    """.formatted(perfil, regrasPerfil);
+
             String resposta = chatClient.prompt()
-                    .system("Você é a Sensen do SentinelaBank. Perfil autenticado: " + perfil
-                            + ". Responda em português, use ferramentas para dados reais, nunca invente dados. "
-                            + "Não peça senhas, tokens ou cartões completos. Não execute alterações. "
-                            + (analista ? "Use ferramentas do analista para contas, transações, alertas e investigações. Diferencie suspeita de golpe confirmado e MODELO de SIMULACAO." : "Use apenas ferramentas da própria conta do lojista."))
+                    .system(systemPrompt)
                     .user(request.mensagem())
                     .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, chaveMemoria))
                     .advisors(LIMPAR_REASONING_GROQ)
